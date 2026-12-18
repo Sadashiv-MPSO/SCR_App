@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR Management</title>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #0f4c3a;
+    --primary-mid: #1b6b52;
+    --accent: #f59e0b;
+    --bg: #eef2f1;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  /* STYLISH COLORFUL HEADER — LEFT-ALIGNED LINE START */
+  .hero-header {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #1e40af 100%);
+    color: #fff;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(6, 78, 59, 0.28);
+    border-bottom: 3px solid #fbbf24;
+  }
+  .hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-left { text-align: left; }
+  .hero-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.28);
+    margin: 0;
+  }
+  .hero-powered {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #ea580c);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+  }
+  .officer-identity {
+    margin-top: 8px;
+    text-align: left;
+    padding-left: 1px;
+  }
+  .officer-name {
+    font-size: 19px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #fde047;
+    line-height: 1.15;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .officer-desig {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #e0f2fe;
+    margin-top: 2px;
+  }
+  .last-saved-bar {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    background: rgba(0,0,0,0.26);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 11px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 14px auto 40px;
+    padding: 0 12px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    margin-bottom: 12px;
+    padding-bottom: 3px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0f4c3a, #0f766e);
+    color: #fff;
+    border-color: #0f4c3a;
+    box-shadow: 0 2px 6px rgba(15, 76, 58, 0.25);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  select, input[type="date"], input[type="month"], input[type="number"], input[type="text"] {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+  }
+  input[type="number"] { text-align: right; }
+  input:focus, select:focus {
+    outline: 2px solid var(--primary-mid);
+    border-color: var(--primary-mid);
+  }
+  input:disabled, select:disabled {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    cursor: not-allowed;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* CLEAN APPROVAL BAR */
+  .approval-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+  }
+  .approval-bar.is-approved {
+    background: #ecfdf5;
+    border-color: #10b981;
+  }
+  .approval-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .badge-approved {
+    background: #059669;
+    color: #fff;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--primary-mid);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .kpi .k-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .k-val { font-size: 16px; font-weight: 800; margin-top: 2px; color: #0f172a; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .st-Excess { background: #dbeafe; color: #1e40af; }
+  .st-Normal { background: #dcfce7; color: #166534; }
+  .st-Deficient { background: #fef3c7; color: #92400e; }
+  .st-Scanty { background: #fee2e2; color: #991b1b; }
+  .st-NoRain { background: #f1f5f9; color: #334155; }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+  }
+  th {
+    background: #e6efec;
+    font-weight: 700;
+    text-align: center;
+    color: #0f172a;
+  }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+  tr.total-row { background: #f1f5f9; font-weight: 700; }
+  .mini-input {
+    padding: 4px 6px;
+    font-size: 12.5px;
+    min-width: 66px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button.btn, label.btn {
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  button.btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.btn-success {
+    background: #059669;
+    color: #fff;
+    border-color: #047857;
+  }
+  button.btn-accent {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    color: #fff;
+    border-color: #c2410c;
+  }
+  button.btn-danger {
+    background: #fee2e2;
+    color: var(--danger);
+    border-color: #fecaca;
+  }
+
+  /* DROPDOWN DOWNLOAD MENU */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: 105%;
+    right: 0;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+    z-index: 100;
+    overflow: hidden;
+  }
+  @media (max-width: 768px) {
+    .dropdown-menu {
+      left: 0;
+      right: auto;
+    }
+  }
+  .dropdown-item {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    border: none;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .dropdown-item:hover {
+    background: #f0fdf4;
+    color: #064e3b;
+  }
+
+  .hidden { display: none !important; }
+  .note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .mandal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .mandal-chip button {
+    border: none;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* =====================================================================
+     OFFICIAL A4 FULL-PAGE SHEET (CRISP VECTOR PRINT STYLING)
+     ===================================================================== */
+  #officialSheet {
+    background: #ffffff;
+    padding: 10mm 11mm;
+    border: 1px solid #94a3b8;
+    color: #000000;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.32;
+    width: 210mm;
+    min-height: 295mm;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  #officialSheet .gov-head {
+    text-align: center;
+    font-weight: bold;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    color: #000000;
+  }
+  #officialSheet .gov-head .l1 { font-size: 13.5pt; text-decoration: underline; letter-spacing: 0.4px; }
+  #officialSheet .gov-head .l2 { font-size: 12.5pt; margin-top: 1px; }
+  #officialSheet .gov-head .l3 { font-size: 11pt; text-decoration: underline; margin-top: 2px; }
+  #officialSheet table {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.5pt;
+    margin-bottom: 5px;
+    width: 100%;
+    border-collapse: collapse;
+    color: #000000;
+  }
+  #officialSheet th, #officialSheet td {
+    border: 0.75pt solid #000000;
+    padding: 2.5px 4.5px;
+    color: #000000;
+  }
+  #officialSheet th {
+    background: #eef0f2 !important;
+    color: #000000;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #officialSheet tr.total-row td {
+    background: #f4f5f7 !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #officialSheet .sec-title {
+    font-weight: bold;
+    margin: 6px 0 2.5px;
+    text-decoration: underline;
+    font-size: 10.2pt;
+    color: #000000;
+  }
+  #officialSheet .remarks-box {
+    font-size: 9.8pt;
+    line-height: 1.35;
+    color: #000000;
+  }
+  .sign-block {
+    margin-top: 22px;
+    text-align: right;
+    font-weight: bold;
+    padding-right: 24px;
+    line-height: 1.3;
+    font-size: 11pt;
+    color: #000000;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 5mm 6mm;
+    }
+    html, body {
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .hero-header, .tabs, #tab-rainfall, #tab-entry, #tab-preview-toolbar, #tab-masters, #pdfStatusNote, .control-grid {
+      display: none !important;
+    }
+    .container {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #tab-preview {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #sheetScrollWrap {
+      overflow: visible !important;
+    }
+    #officialSheet {
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 2mm 3mm !important;
+      width: 100% !important;
+      min-height: 280mm !important;
+      max-height: 286mm !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- STYLISH COLORFUL HEADER -->
+<header class="hero-header no-print">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1 class="hero-title" id="headerAppHeading">SCR Management</h1>
+      <div class="hero-powered">powered by Sadashiv</div>
+      <div class="officer-identity">
+        <div class="officer-name" id="headerOfficerName">DHAVANPELLY SADASHIV</div>
+        <div class="officer-desig" id="headerDesignation">MPSO KHANAPUR</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="last-saved-bar" id="saveStatus">Last saved as on: 02-Dec-2026 06:47:23 PM</div>
+      <button type="button" onclick="downloadSelfHtml()" style="background:#f59e0b; color:#fff; border:1px solid #fbbf24; padding:5px 11px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.2);">💾 Save HTML</button>
+    </div>
+  </div>
+</header>
+<div id="storageWarnBanner" class="no-print hidden" style="background:#fef3c7; color:#92400e; border-bottom:2px solid #f59e0b; padding:9px 14px; font-size:12.5px; font-weight:700; text-align:center;">
+  ⚠️ Note: Direct File Manager / content:// lo open cheste browser storage temporary ga untundi. Data pokunda undataniki edit chesaka paina <strong>💾 Save HTML</strong> nokkandi, leda <strong>Tiiny Host</strong> lo host chesi Chrome lo open cheyandi.
+</div>
+
+<div class="container">
+
+  <!-- 4 NAVIGATION TABS -->
+  <div class="tabs no-print">
+    <button class="tab-btn" onclick="switchTab('rainfall', this)">1. Daily Rainfall Entry</button>
+    <button class="tab-btn active" onclick="switchTab('entry', this)">2. Report Entry</button>
+    <button class="tab-btn" onclick="switchTab('preview', this)">3. Preview and Download</button>
+    <button class="tab-btn" onclick="switchTab('masters', this)">4. Settings</button>
+  </div>
+
+  <!-- =====================================================================
+       1. DAILY RAINFALL ENTRY
+       ===================================================================== -->
+  <div id="tab-rainfall" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>1. Daily Rainfall Entry — All Mandals (<span id="rainMonthTitle">December 2026</span>)</span>
+        <div class="btn-row">
+          <input type="month" id="rainLogMonthInput" style="width:auto;" onchange="renderRainfallTab()">
+          <button class="btn" onclick="fillZeroRainAll()">Set Empty Days to 0.0</button>
+        </div>
+      </div>
+      <div class="note" style="margin-bottom:10px;">
+        Enter daily actual rainfall (in mm) for all active mandals in one table. Weekly (Thu–Wed) and Monthly reports automatically calculate totals, normal comparisons, % deviation, and rainfall status from these entries.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="rainLogHead"></thead>
+          <tbody id="rainLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. REPORT ENTRY
+       ===================================================================== -->
+  <div id="tab-entry">
+
+    <div class="control-grid">
+      <div class="field">
+        <label>Select Mandal</label>
+        <select id="mandalSelect" onchange="onMandalChange(this.value)"></select>
+      </div>
+      <div class="field">
+        <label>Report Type</label>
+        <select id="reportTypeSelect" onchange="onReportTypeChange(this.value)">
+          <option value="weekly">Weekly Report (Thu – Wed)</option>
+          <option value="monthly">Monthly Report (1st – End)</option>
+        </select>
+      </div>
+      <div class="field" id="weekPickerWrap">
+        <label>Week Ending (Wednesdays Only)</label>
+        <select id="wedSelectDropdown" onchange="onWednesdayDropdownChange(this.value)"></select>
+        <div style="display:flex; gap:4px; margin-top:4px; align-items:center;">
+          <input type="date" id="wedDateInput" style="font-size:11.5px; padding:4px 6px;" onchange="onCustomDatePicked(this.value)">
+          <span id="wedDayBadge" style="font-size:11px; font-weight:700; color:#0f4c3a; white-space:nowrap;">✓ Wednesday</span>
+        </div>
+      </div>
+      <div class="field hidden" id="monthPickerWrap">
+        <label>Report Month</label>
+        <input type="month" id="monthInput" onchange="onMonthInputChange(this.value)">
+      </div>
+      <div class="field">
+        <label>Season (Jun–Sep: Vanakalam | Oct–May: Yasangi)</label>
+        <select id="seasonSelect" onchange="onSeasonChange(this.value)">
+          <option value="Yasangi">Yasangi</option>
+          <option value="Vanakalam">Vanakalam</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- CLEAN APPROVAL & UNLOCK BAR -->
+    <div id="approvalBanner" class="approval-bar">
+      <div>
+        <span id="approvalStatusBadge" class="approval-badge badge-approved hidden">✅ APPROVED</span>
+        <span id="approvalTimestampText" style="font-size:12.5px; font-weight:600; color:#334155;">Review entries and click Approve to finalize.</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnApproveReport" class="btn btn-success" onclick="toggleReportApproval(true)">✅ Approve</button>
+        <button id="btnUnlockReport" class="btn btn-accent hidden" onclick="toggleReportApproval(false)">🔓 Unlock to Edit</button>
+      </div>
+    </div>
+
+    <!-- KPI SUMMARY -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-label">Selected Mandal &amp; Period</div>
+        <div class="k-val" style="font-size:13.5px;" id="kpiPeriod"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Actual / Normal Rain (mm)</div>
+        <div class="k-val" id="kpiRain"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Deviation &amp; Status</div>
+        <div class="k-val" style="font-size:14px;" id="kpiRainStatus"></div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Cumulative Sown / Normal (Ac)</div>
+        <div class="k-val" style="font-size:15px;" id="kpiSown"></div>
+      </div>
+    </div>
+
+    <!-- II. WATER POSITION -->
+    <div class="card">
+      <div class="card-title">II. Water Position — Source-Wise (<span class="mandalLbl">Khanapur</span>)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%;">Source / Category</th>
+              <th style="width:20%;">Status</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="waterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- III(a). AGRICULTURE OPERATIONS -->
+    <div class="card">
+      <div class="card-title">III. (a) Details of Agriculture Operations (<span id="opsSeasonLbl">Yasangi</span>)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32%;">Item</th>
+              <th style="width:24%;">Stage</th>
+              <th>Reasons for not commencement / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="opsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- III(b). AREA SOWN -->
+    <div class="card">
+      <div class="card-title">
+        <span>III. (b) Area Sown During the Period (Acres) — Incremental Entry</span>
+        <button id="btnSyncCarryOver" class="btn" onclick="pullPreviousCarryOver()">↻ Sync Carry-Over from Previous <span id="syncTypeLbl">Weekly</span> Report</button>
+      </div>
+      <div class="note" style="margin-bottom:8px;">
+        <strong>Strict Carry-Forward:</strong> Weekly reports carry forward strictly from the previous <strong>Weekly</strong> report, and Monthly reports carry forward strictly from the previous <strong>Monthly</strong> report (Water Position, Agriculture Operations, Sowing <em>Up to Last</em>, and Harvested <em>Up to Last</em>). Enter only newly sown acres in <em>During the Period (+)</em>.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">S.No</th>
+              <th>Crop</th>
+              <th style="width:105px;">Normal Area</th>
+              <th style="width:115px;">Up to Last Period</th>
+              <th style="width:115px;">During the Period (+)</th>
+              <th style="width:115px;">Cumulative Area Sown</th>
+            </tr>
+          </thead>
+          <tbody id="sowingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- III(c). CONDITION OF STANDING CROPS -->
+    <div class="card">
+      <div class="card-title">
+        <span>III. (c) Condition of Standing Crops</span>
+        <select id="cropCondSelect" style="width:auto;" onchange="saveCurrentPeriod()">
+          <option value="Satisfactory">1. Satisfactory (✓)</option>
+          <option value="Affected">2. Affected (✓)</option>
+        </select>
+      </div>
+      <div id="damageWrap" class="hidden">
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button id="btnAddDamage" class="btn" onclick="addDamageRow()">+ Add Affected Crop</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Crop</th>
+                <th>Adverse Weather</th>
+                <th>Heavy Rains</th>
+                <th>Submergence</th>
+                <th>Hail Storm</th>
+                <th>Pest</th>
+                <th>Others (Sand Cast)</th>
+                <th>Total (Hect.)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="damageTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="damageNilNote" class="note">Standing crops are Satisfactory — Extent of crop affected: <strong>NIL</strong>.</div>
+    </div>
+
+    <!-- III(d). STAGE OF HARVEST -->
+    <div class="card">
+      <div class="card-title">
+        <span>III. (d) Stage of Harvest During the Period (Area in Acres)</span>
+        <button id="btnAddHarvest" class="btn" onclick="addHarvestRow()">+ Add Harvest Crop</button>
+      </div>
+      <div class="note" style="margin-bottom:8px;">
+        Select Season (<strong>Vanakalam / Yasangi</strong>) and Crop from the dropdown (or select <em>New Entry</em> to type any crop name). Previous cumulative harvested area carries forward into <em>Harvested Up to Last</em>; enter newly harvested acres in <em>Harvested During (+)</em>.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th style="width:125px;">Season</th>
+              <th style="width:145px;">Name of the Crop</th>
+              <th>Cumulative Sown (Ac)</th>
+              <th>Harvested Up to Last</th>
+              <th>Harvested During (+)</th>
+              <th>Harvested So Far (Ac)</th>
+              <th>% of Harvest</th>
+              <th>Remarks</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="harvestTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GENERAL REMARKS -->
+    <div class="card">
+      <div class="card-title">General Remarks</div>
+      <div id="remarksList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <!-- SAVE / UPDATE REPORT BAR -->
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f0fdf4; border:1.5px solid #86efac;">
+      <div id="entrySaveFeedback" style="font-size:12.5px; font-weight:700; color:#166534;">
+        Click Save / Update Report to save all entries made so far.
+      </div>
+      <button id="btnSaveEntry" class="btn btn-primary" style="padding:10px 20px; font-size:13.5px;" onclick="saveCurrentReportManual()">💾 Save / Update Report</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       3. PREVIEW AND DOWNLOAD (CRISP A4 VECTOR PDF & PRINT)
+       ===================================================================== -->
+  <div id="tab-preview" class="hidden">
+    <div class="control-grid no-print">
+      <div class="field">
+        <label>Select Mandal</label>
+        <select id="previewMandalSelect" onchange="onMandalChange(this.value)"></select>
+      </div>
+      <div class="field">
+        <label>Report Type</label>
+        <select id="previewReportTypeSelect" onchange="onReportTypeChange(this.value)">
+          <option value="weekly">Weekly Report (Thu – Wed)</option>
+          <option value="monthly">Monthly Report (1st – End)</option>
+        </select>
+      </div>
+      <div class="field" id="previewWeekPickerWrap">
+        <label>Week Ending (Wednesdays Only)</label>
+        <select id="previewWedSelectDropdown" onchange="onWednesdayDropdownChange(this.value)"></select>
+        <div style="display:flex; gap:4px; margin-top:4px; align-items:center;">
+          <input type="date" id="previewWedDateInput" style="font-size:11.5px; padding:4px 6px;" onchange="onCustomDatePicked(this.value)">
+          <span id="previewWedDayBadge" style="font-size:11px; font-weight:700; color:#0f4c3a; white-space:nowrap;">✓ Wednesday</span>
+        </div>
+      </div>
+      <div class="field hidden" id="previewMonthPickerWrap">
+        <label>Report Month</label>
+        <input type="month" id="previewMonthInput" onchange="onMonthInputChange(this.value)">
+      </div>
+      <div class="field">
+        <label>Season</label>
+        <select id="previewSeasonSelect" onchange="onSeasonChange(this.value)">
+          <option value="Yasangi">Yasangi</option>
+          <option value="Vanakalam">Vanakalam</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="tab-preview-toolbar" class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong>Preview:</strong>
+        <span id="previewBadgeText" style="color:var(--primary); font-weight:700;"></span>
+        <span id="previewApprovalPill" style="margin-left:8px;"></span>
+      </div>
+      <div class="btn-row">
+        <div class="dropdown">
+          <button class="btn btn-accent" onclick="toggleDownloadMenu(event)">⬇️ Download ▾</button>
+          <div id="downloadMenu" class="dropdown-menu hidden" style="min-width:190px;">
+            <button class="dropdown-item" onclick="downloadDirectVectorPDF()">📄 PDF (.pdf)</button>
+            <button class="dropdown-item" onclick="downloadFormattedXLSX()">📊 Excel (.xlsx)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="pdfStatusNote" class="note no-print" style="margin-bottom:8px; font-weight:700; color:#0f4c3a;"></div>
+    <div id="sheetScrollWrap" style="overflow-x:auto;">
+      <div id="officialSheet"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. SETTINGS
+       ===================================================================== -->
+  <div id="tab-masters" class="hidden">
+
+    <div class="card">
+      <div class="card-title">Edit App Heading, Officer Name &amp; Designation</div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+        <div class="field">
+          <label>App Heading</label>
+          <input type="text" id="appHeadingInput" placeholder="SCR Management" oninput="updateOfficerProfile()">
+        </div>
+        <div class="field">
+          <label>Officer Name</label>
+          <input type="text" id="officerNameInput" placeholder="e.g., DHAVANPELLY SADASHIV" oninput="updateOfficerProfile()">
+        </div>
+        <div class="field">
+          <label>Designation (Prefix before Mandal Name)</label>
+          <input type="text" id="officerDesigPrefixInput" placeholder="e.g., MPSO" oninput="updateOfficerProfile()">
+        </div>
+      </div>
+      <div class="note">Header automatically displays your Name in bold capitals and Designation as <strong>&lt;Designation&gt; &lt;Selected Mandal&gt;</strong> (e.g., <strong>MPSO KHANAPUR</strong>).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Manage Mandals (Add or Remove Mandals)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;" id="mandalChipsWrap"></div>
+      <div style="display:flex; gap:8px; max-width:420px;">
+        <input type="text" id="newMandalInput" placeholder="Enter new Mandal name (e.g., Pembi)">
+        <button class="btn btn-primary" onclick="addNewMandal()">+ Add Mandal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Attach Official Master Files (Auto-Import)</div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+        <div style="border:1px dashed #0f766e; background:#f0fdfa; padding:12px; border-radius:8px;">
+          <div style="font-weight:700; color:#0f4c3a; margin-bottom:4px;">1. Attach Monthly Normal Rainfall File (.xls / .xlsx / .csv)</div>
+          <div class="note" style="margin-bottom:8px;">
+            Upload the Nirmal District <em>Mandal Wise &amp; Day Wise RainFall Normals Report</em> for any month.
+          </div>
+          <input type="file" id="rainFileInput" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="handleRainfallFileUpload(event)">
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('rainFileInput').click()">
+            📂 Choose Rainfall Normals File
+          </button>
+          <div id="rainUploadStatus" class="note" style="color:#065f46; font-weight:700; margin-top:6px;"></div>
+        </div>
+
+        <div style="border:1px dashed #b45309; background:#fffbeb; padding:12px; border-radius:8px;">
+          <div style="font-weight:700; color:#78350f; margin-bottom:4px;">2. Attach Season Normal Area File (.xlsx / .xls / .csv)</div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:700;">Target Season:</span>
+            <select id="uploadAreaSeasonSel" style="width:auto; padding:4px 8px;">
+              <option value="Yasangi">Yasangi</option>
+              <option value="Vanakalam">Vanakalam</option>
+            </select>
+          </div>
+          <input type="file" id="areaFileInput" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="handleNormalAreaFileUpload(event)">
+          <button type="button" class="btn btn-accent" onclick="document.getElementById('areaFileInput').click()">
+            📂 Choose Normal Area File
+          </button>
+          <div id="areaUploadStatus" class="note" style="color:#92400e; font-weight:700; margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>View / Edit Normal Area Master (Acres)</span>
+        <div class="btn-row">
+          <select id="masterMandalSel" style="width:auto;" onchange="renderMasterNormalArea()"></select>
+          <select id="masterSeasonSel" style="width:auto;" onchange="renderMasterNormalArea()">
+            <option value="Yasangi">Yasangi</option>
+            <option value="Vanakalam">Vanakalam</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50px;">S.No</th>
+              <th>Crop Name</th>
+              <th style="width:150px;">Normal Area (Acres)</th>
+            </tr>
+          </thead>
+          <tbody id="masterNormalBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Download App HTML File &amp; Data Backup</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="downloadSelfHtml()">🌐 Download App HTML File (With Your Saved Data)</button>
+        <button class="btn" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
+        <input type="file" id="restoreJsonInput" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="restoreBackup(event)">
+        <button type="button" class="btn" onclick="document.getElementById('restoreJsonInput').click()">
+          ⬆️ Restore JSON Backup
+        </button>
+        <button class="btn btn-danger" onclick="resetAllData()">⚠️ Reset Defaults</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script id="embeddedStateScript" type="application/json">{"officerName":"DHAVANPELLY SADASHIV","designationPrefix":"MPSO","mandals":["Khanapur","Dasturabad"],"normalAreas":{"Khanapur":{"Yasangi":{"Paddy":9272,"Wheat":2,"Jowar":17,"Bajra":0,"Maize":1665,"Korra":0,"Horsegram":1,"Greengram":27,"Blackgram":1,"Redgram":1,"Cowgram":10,"Bengalgram":10,"Chillies":1,"Turmeric":0,"Sugarcane":0,"Onions":1,"Cotton":0,"Groundnut":8,"Sesamum":1507,"Sunflower":2,"Soyabean":0,"Other food crops":52},"Vanakalam":{"Paddy":11473,"Wheat":0,"Jowar":1,"Bajra":0,"Maize":1203,"Korra":0,"Horsegram":0,"Greengram":20,"Blackgram":0,"Redgram":160,"Cowgram":1,"Bengalgram":0,"Chillies":0,"Turmeric":821,"Sugarcane":0,"Onions":0,"Cotton":2515,"Groundnut":0,"Sesamum":0,"Sunflower":0,"Soyabean":14,"Other food crops":723}},"Dasturabad":{"Yasangi":{"Paddy":6924,"Wheat":1,"Jowar":1,"Bajra":0,"Maize":118,"Korra":0,"Horsegram":1,"Greengram":47,"Blackgram":2,"Redgram":0,"Cowgram":9,"Bengalgram":3,"Chillies":0,"Turmeric":0,"Sugarcane":0,"Onions":2,"Cotton":0,"Groundnut":2,"Sesamum":110,"Sunflower":0,"Soyabean":0,"Other food crops":28},"Vanakalam":{"Paddy":6500,"Wheat":0,"Jowar":0,"Bajra":0,"Maize":250,"Korra":0,"Horsegram":0,"Greengram":15,"Blackgram":0,"Redgram":80,"Cowgram":0,"Bengalgram":0,"Chillies":0,"Turmeric":120,"Sugarcane":0,"Onions":0,"Cotton":1400,"Groundnut":0,"Sesamum":0,"Sunflower":0,"Soyabean":0,"Other food crops":150}},"Dilwarpur":{"Yasangi":{"Paddy":0,"Wheat":0,"Jowar":0,"Bajra":0,"Maize":0,"Korra":0,"Horsegram":0,"Greengram":0,"Blackgram":0,"Redgram":0,"Cowgram":0,"Bengalgram":0,"Chillies":0,"Turmeric":0,"Sugarcane":0,"Onions":0,"Cotton":0,"Groundnut":0,"Sesamum":0,"Sunflower":0,"Soyabean":0,"Other food crops":0},"Vanakalam":{"Paddy":0,"Wheat":0,"Jowar":0,"Bajra":0,"Maize":0,"Korra":0,"Horsegram":0,"Greengram":0,"Blackgram":0,"Redgram":0,"Cowgram":0,"Bengalgram":0,"Chillies":0,"Turmeric":0,"Sugarcane":0,"Onions":0,"Cotton":0,"Groundnut":0,"Sesamum":0,"Sunflower":0,"Soyabean":0,"Other food crops":0}}},"rainNormals":{"Khanapur":{"2026-11":[1.3,2.3,2,0.2,0.1,0,0,0.2,0.3,0.4,0.2,1.7,0,0,0,0.2,0.4,0.5,0.1,0,0,0,0,0.1,0,0.1,0,0,0.3,0.1],"2026-12":[0,0,1,0,0,0.2,0.1,0,0,0,0,0,0,0.4,0,0,0,0,0.1,0,0,0,0,0.4,0,0,0,0,0,0,0]},"Dasturabad":{"2026-11":[0.3,2.3,1.8,0,0.1,0.1,0,0,0.1,0.4,0.2,2.2,0.1,0,0,0.2,0.4,0.3,0.2,0,0,0,0,0.2,0.1,0.2,0,0,0.1,0],"2026-12":[0,0,0.5,0,0,0.2,0.1,0.1,0,0,0,0,0,0.3,0,0,0,0,0.1,0,0,0,0,1.5,0,0,0,0,0,0,0]},"Dilwarpur":{}},"dailyRain":{"Khanapur":{"2026-11-01":0,"2026-11-02":0,"2026-11-03":0,"2026-11-04":9.2,"2026-11-05":0,"2026-11-06":0,"2026-11-07":0,"2026-11-08":0,"2026-11-09":0,"2026-11-10":0,"2026-11-11":0,"2026-11-12":0,"2026-11-13":0,"2026-11-14":0,"2026-11-15":0,"2026-11-16":0,"2026-11-17":0,"2026-11-18":0,"2026-11-19":0,"2026-11-20":0,"2026-11-21":0,"2026-11-22":0,"2026-11-23":0,"2026-11-24":0,"2026-11-25":0,"2026-11-26":0,"2026-11-27":0,"2026-11-28":0,"2026-11-29":0,"2026-11-30":0},"Dasturabad":{"2026-11-01":0,"2026-11-02":0,"2026-11-03":0,"2026-11-04":25.4,"2026-11-05":0,"2026-11-06":0,"2026-11-07":0,"2026-11-08":0,"2026-11-09":0,"2026-11-10":0,"2026-11-11":0,"2026-11-12":0,"2026-11-13":0,"2026-11-14":0,"2026-11-15":0,"2026-11-16":0,"2026-11-17":0,"2026-11-18":0,"2026-11-19":0,"2026-11-20":0,"2026-11-21":0,"2026-11-22":0,"2026-11-23":0,"2026-11-24":0,"2026-11-25":0,"2026-11-26":0,"2026-11-27":0,"2026-11-28":0,"2026-11-29":0,"2026-11-30":0},"Dilwarpur":{}},"reports":{"Khanapur_weekly_2026-12-02_Yasangi":{"approved":false,"approvedAt":null,"water":[{"source":"MAJOR IRRIGATION","status":"None","remarks":"Source not available"},{"source":"MEDIUM IRRIGATION","status":"Adequate","remarks":""},{"source":"MINOR IRRIGATION","status":"Adequate","remarks":""}],"ops":[{"item":"TILLAGE OPERATIONS","stage":"None","reason":""},{"item":"SOWINGS","stage":"None","reason":""},{"item":"PADDY TRANSPLANTATION","stage":"None","reason":""}],"sowing":{"Paddy":{"upToLast":0,"during":0},"Wheat":{"upToLast":0,"during":0},"Jowar":{"upToLast":0,"during":0},"Bajra":{"upToLast":0,"during":0},"Maize":{"upToLast":0,"during":0},"Korra":{"upToLast":0,"during":0},"Horsegram":{"upToLast":0,"during":0},"Greengram":{"upToLast":0,"during":0},"Blackgram":{"upToLast":0,"during":0},"Redgram":{"upToLast":0,"during":0},"Cowgram":{"upToLast":0,"during":0},"Bengalgram":{"upToLast":0,"during":0},"Chillies":{"upToLast":0,"during":0},"Turmeric":{"upToLast":0,"during":0},"Sugarcane":{"upToLast":0,"during":0},"Onions":{"upToLast":0,"during":0},"Cotton":{"upToLast":0,"during":0},"Groundnut":{"upToLast":0,"during":0},"Sesamum":{"upToLast":0,"during":0},"Sunflower":{"upToLast":0,"during":0},"Soyabean":{"upToLast":0,"during":0},"Other food crops":{"upToLast":0,"during":0}},"cropCondition":"Satisfactory","damages":[],"harvest":[{"season":"Yasangi","crop":"Paddy","sown":0,"upToLast":0,"during":0,"remarks":"Normal Yield"}],"remarks":["1. Seeds are available in open market.","2. Essential commodities are available in open market.","3. Drinking water scarcity is not noticed during this Week.","4. There is no scarcity of fodder."]},"Khanapur_monthly_2026-11_Yasangi":{"approved":true,"approvedAt":"30-Nov-2026 07:01:13 PM","water":[{"source":"MAJOR IRRIGATION","status":"None","remarks":"Source not available"},{"source":"MEDIUM IRRIGATION","status":"Adequate","remarks":""},{"source":"MINOR IRRIGATION","status":"Adequate","remarks":""}],"ops":[{"item":"TILLAGE OPERATIONS","stage":"None","reason":""},{"item":"SOWINGS","stage":"None","reason":""},{"item":"PADDY TRANSPLANTATION","stage":"None","reason":""}],"sowing":{"Paddy":{"upToLast":0,"during":0},"Wheat":{"upToLast":0,"during":0},"Jowar":{"upToLast":0,"during":0},"Bajra":{"upToLast":0,"during":0},"Maize":{"upToLast":0,"during":0},"Korra":{"upToLast":0,"during":0},"Horsegram":{"upToLast":0,"during":0},"Greengram":{"upToLast":0,"during":0},"Blackgram":{"upToLast":0,"during":0},"Redgram":{"upToLast":0,"during":0},"Cowgram":{"upToLast":0,"during":0},"Bengalgram":{"upToLast":0,"during":0},"Chillies":{"upToLast":0,"during":0},"Turmeric":{"upToLast":0,"during":0},"Sugarcane":{"upToLast":0,"during":0},"Onions":{"upToLast":0,"during":0},"Cotton":{"upToLast":0,"during":0},"Groundnut":{"upToLast":0,"during":0},"Sesamum":{"upToLast":0,"during":0},"Sunflower":{"upToLast":0,"during":0},"Soyabean":{"upToLast":0,"during":0},"Other food crops":{"upToLast":0,"during":0}},"cropCondition":"Satisfactory","damages":[],"harvest":[{"season":"Yasangi","crop":"Paddy","sown":11040,"upToLast":0,"during":3650,"remarks":"Normal Yield"},{"season":"Yasangi","crop":"Cotton","sown":2639,"upToLast":0,"during":2200,"remarks":"Normal Yield","customCropMode":false}],"remarks":["1. Seeds are available in open market.","2. Essential commodities are available in open market.","3. Drinking water scarcity is not noticed during this month.","4. There is no scarcity of fodder."]},"Dasturabad_monthly_2026-11_Yasangi":{"approved":true,"approvedAt":"30-Nov-2026 07:01:09 PM","water":[{"source":"MAJOR IRRIGATION","status":"None","remarks":"Source not available"},{"source":"MEDIUM IRRIGATION","status":"None","remarks":"Source not available"},{"source":"MINOR IRRIGATION","status":"Adequate","remarks":""}],"ops":[{"item":"TILLAGE OPERATIONS","stage":"None","reason":""},{"item":"SOWINGS","stage":"None","reason":""},{"item":"PADDY TRANSPLANTATION","stage":"None","reason":""}],"sowing":{"Paddy":{"upToLast":0,"during":0},"Wheat":{"upToLast":0,"during":0},"Jowar":{"upToLast":0,"during":0},"Bajra":{"upToLast":0,"during":0},"Maize":{"upToLast":0,"during":0},"Korra":{"upToLast":0,"during":0},"Horsegram":{"upToLast":0,"during":0},"Greengram":{"upToLast":0,"during":0},"Blackgram":{"upToLast":0,"during":0},"Redgram":{"upToLast":0,"during":0},"Cowgram":{"upToLast":0,"during":0},"Bengalgram":{"upToLast":0,"during":0},"Chillies":{"upToLast":0,"during":0},"Turmeric":{"upToLast":0,"during":0},"Sugarcane":{"upToLast":0,"during":0},"Onions":{"upToLast":0,"during":0},"Cotton":{"upToLast":0,"during":0},"Groundnut":{"upToLast":0,"during":0},"Sesamum":{"upToLast":0,"during":0},"Sunflower":{"upToLast":0,"during":0},"Soyabean":{"upToLast":0,"during":0},"Other food crops":{"upToLast":0,"during":0}},"cropCondition":"Satisfactory","damages":[],"harvest":[{"season":"Yasangi","crop":"Paddy","sown":8838,"upToLast":0,"during":3450,"remarks":"Normal Yield"},{"season":"Yasangi","crop":"Cotton","sown":418,"upToLast":0,"during":290,"remarks":"Normal Yield","customCropMode":false}],"remarks":["1. Seeds are available in open market.","2. Essential commodities are available in open market.","3. Drinking water scarcity is not noticed during this month.","4. There is no scarcity of fodder."]},"Dasturabad_monthly_2026-12_Yasangi":{"approved":false,"approvedAt":null,"water":[{"source":"MAJOR IRRIGATION","status":"In-adequate","remarks":"Source not Available in this mandal"},{"source":"MEDIUM IRRIGATION","status":"Adequate","remarks":"Source not Available in this mandal"},{"source":"MINOR IRRIGATION","status":"Adequate","remarks":""}],"ops":[{"item":"TILLAGE OPERATIONS","stage":"In progress","reason":""},{"item":"SOWINGS","stage":"In progress","reason":""},{"item":"PADDY TRANSPLANTATION","stage":"Commenced","reason":""}],"sowing":{"Paddy":{"upToLast":0,"during":0},"Wheat":{"upToLast":0,"during":0},"Jowar":{"upToLast":0,"during":0},"Bajra":{"upToLast":0,"during":0},"Maize":{"upToLast":0,"during":0},"Korra":{"upToLast":0,"during":0},"Horsegram":{"upToLast":0,"during":0},"Greengram":{"upToLast":0,"during":0},"Blackgram":{"upToLast":0,"during":0},"Redgram":{"upToLast":0,"during":0},"Cowgram":{"upToLast":0,"during":0},"Bengalgram":{"upToLast":0,"during":0},"Chillies":{"upToLast":0,"during":0},"Turmeric":{"upToLast":0,"during":0},"Sugarcane":{"upToLast":0,"during":0},"Onions":{"upToLast":0,"during":0},"Cotton":{"upToLast":0,"during":0},"Groundnut":{"upToLast":0,"during":0},"Sesamum":{"upToLast":0,"during":0},"Sunflower":{"upToLast":0,"during":0},"Soyabean":{"upToLast":0,"during":0},"Other food crops":{"upToLast":0,"during":0}},"cropCondition":"Satisfactory","damages":[],"harvest":[{"season":"Yasangi","crop":"Paddy","sown":8838,"upToLast":3450,"during":0,"remarks":"Normal Yield"},{"season":"Yasangi","crop":"Cotton","sown":418,"upToLast":290,"during":0,"remarks":"Normal Yield"}],"remarks":["1. Seeds are available in open market.","2. Essential commodities are available in open market.","3. Drinking water scarcity is not noticed during this month.","4. There is no scarcity of fodder."]}},"lastSaved":"02-Dec-2026 06:47:23 PM","appHeading":"SCR Management"}</script>
+
+<script>
+const CROPS_22 = [
+  "Paddy", "Wheat", "Jowar", "Bajra", "Maize", "Korra",
+  "Horsegram", "Greengram", "Blackgram", "Redgram", "Cowgram",
+  "Bengalgram", "Chillies", "Turmeric", "Sugarcane", "Onions",
+  "Cotton", "Groundnut", "Sesamum", "Sunflower", "Soyabean", "Other food crops"
+];
+
+const DEFAULT_MANDALS = ["Khanapur", "Dasturabad"];
+
+const DEFAULT_NORMAL_AREAS = {
+  Khanapur: {
+    Yasangi: {
+      "Paddy": 9272, "Wheat": 2, "Jowar": 17, "Bajra": 0, "Maize": 1665, "Korra": 0,
+      "Horsegram": 1, "Greengram": 27, "Blackgram": 1, "Redgram": 1, "Cowgram": 10,
+      "Bengalgram": 10, "Chillies": 1, "Turmeric": 0, "Sugarcane": 0, "Onions": 1,
+      "Cotton": 0, "Groundnut": 8, "Sesamum": 1507, "Sunflower": 2, "Soyabean": 0, "Other food crops": 52
+    },
+    Vanakalam: {
+      "Paddy": 11473, "Wheat": 0, "Jowar": 1, "Bajra": 0, "Maize": 1203, "Korra": 0,
+      "Horsegram": 0, "Greengram": 20, "Blackgram": 0, "Redgram": 160, "Cowgram": 1,
+      "Bengalgram": 0, "Chillies": 0, "Turmeric": 821, "Sugarcane": 0, "Onions": 0,
+      "Cotton": 2515, "Groundnut": 0, "Sesamum": 0, "Sunflower": 0, "Soyabean": 14, "Other food crops": 723
+    }
+  },
+  Dasturabad: {
+    Yasangi: {
+      "Paddy": 6924, "Wheat": 1, "Jowar": 1, "Bajra": 0, "Maize": 118, "Korra": 0,
+      "Horsegram": 1, "Greengram": 47, "Blackgram": 2, "Redgram": 0, "Cowgram": 9,
+      "Bengalgram": 3, "Chillies": 0, "Turmeric": 0, "Sugarcane": 0, "Onions": 2,
+      "Cotton": 0, "Groundnut": 2, "Sesamum": 110, "Sunflower": 0, "Soyabean": 0, "Other food crops": 28
+    },
+    Vanakalam: {
+      "Paddy": 6500, "Wheat": 0, "Jowar": 0, "Bajra": 0, "Maize": 250, "Korra": 0,
+      "Horsegram": 0, "Greengram": 15, "Blackgram": 0, "Redgram": 80, "Cowgram": 0,
+      "Bengalgram": 0, "Chillies": 0, "Turmeric": 120, "Sugarcane": 0, "Onions": 0,
+      "Cotton": 1400, "Groundnut": 0, "Sesamum": 0, "Sunflower": 0, "Soyabean": 0, "Other food crops": 150
+    }
+  }
+};
+
+const DEFAULT_RAIN_NORMALS = {
+  Khanapur: {
+    "2026-11": [1.3,2.3,2.0,0.2,0.1,0.0,0.0,0.2,0.3,0.4,0.2,1.7,0.0,0.0,0.0,0.2,0.4,0.5,0.1,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.3,0.1],
+    "2026-12": [0.0,0.0,1.0,0.0,0.0,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+  },
+  Dasturabad: {
+    "2026-11": [0.3,2.3,1.8,0.0,0.1,0.1,0.0,0.0,0.1,0.4,0.2,2.2,0.1,0.0,0.0,0.2,0.4,0.3,0.2,0.0,0.0,0.0,0.0,0.2,0.1,0.2,0.0,0.0,0.1,0.0],
+    "2026-12": [0.0,0.0,0.5,0.0,0.0,0.2,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,1.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+  }
+};
+
+const STORAGE_KEY = "scr_management_sadashiv_v5";
+
+function createBlankCropMap() {
+  const m = {};
+  CROPS_22.forEach(c => m[c] = 0);
+  return m;
+}
+
+// =========================================================================
+// DUAL PERSISTENCE: localStorage + IndexedDB + Embedded HTML State
+// =========================================================================
+const IDB_NAME = "SCR_Management_Sadashiv_DB";
+const IDB_STORE = "app_state_store";
+
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function saveToIdb(stateObj) {
+  try {
+    const db = await openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(stateObj, "main");
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function loadFromIdb() {
+  try {
+    const db = await openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get("main");
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+function normalizeState(st) {
+  if (!st || typeof st !== "object") {
+    st = {
+      officerName: "DHAVANPELLY SADASHIV",
+      designationPrefix: "MPSO",
+      mandals: [...DEFAULT_MANDALS],
+      normalAreas: JSON.parse(JSON.stringify(DEFAULT_NORMAL_AREAS)),
+      rainNormals: JSON.parse(JSON.stringify(DEFAULT_RAIN_NORMALS)),
+      dailyRain: { Khanapur: {}, Dasturabad: {} },
+      reports: {},
+      lastSaved: null,
+      lastSavedMs: 0
+    };
+  }
+  if (!st.officerName) st.officerName = "DHAVANPELLY SADASHIV";
+  if (!st.designationPrefix) st.designationPrefix = "MPSO";
+  if (!Array.isArray(st.mandals) || !st.mandals.length) st.mandals = [...DEFAULT_MANDALS];
+  if (!st.normalAreas || typeof st.normalAreas !== "object") st.normalAreas = JSON.parse(JSON.stringify(DEFAULT_NORMAL_AREAS));
+  if (!st.rainNormals || typeof st.rainNormals !== "object") st.rainNormals = JSON.parse(JSON.stringify(DEFAULT_RAIN_NORMALS));
+  if (!st.dailyRain || typeof st.dailyRain !== "object") st.dailyRain = {};
+  if (!st.reports || typeof st.reports !== "object") st.reports = {};
+  if (!st.lastSavedMs) st.lastSavedMs = 0;
+  st.mandals.forEach(m => {
+    if (!st.normalAreas[m]) st.normalAreas[m] = DEFAULT_NORMAL_AREAS[m] ? JSON.parse(JSON.stringify(DEFAULT_NORMAL_AREAS[m])) : { Yasangi: createBlankCropMap(), Vanakalam: createBlankCropMap() };
+    if (!st.rainNormals[m]) st.rainNormals[m] = {};
+    if (DEFAULT_RAIN_NORMALS[m]) {
+      Object.keys(DEFAULT_RAIN_NORMALS[m]).forEach(ymKey => {
+        if (!Array.isArray(st.rainNormals[m][ymKey]) || st.rainNormals[m][ymKey].length === 0) {
+          st.rainNormals[m][ymKey] = [...DEFAULT_RAIN_NORMALS[m][ymKey]];
+        }
+      });
+    }
+    if (!st.dailyRain[m]) st.dailyRain[m] = {};
+  });
+  return st;
+}
+
+function loadState() {
+  let lsState = null;
+  let embState = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem("scr_management_sadashiv_v6")
+      || localStorage.getItem("sadashiv_season_crop_app_v4");
+    if (raw) lsState = JSON.parse(raw);
+  } catch (e) {}
+  try {
+    const embEl = document.getElementById("embeddedStateScript");
+    if (embEl && embEl.textContent) {
+      const parsed = JSON.parse(embEl.textContent);
+      if (parsed && parsed.normalAreas) embState = parsed;
+    }
+  } catch (e) {}
+
+  let chosen = null;
+  if (lsState && embState) {
+    const lsMs = Number(lsState.lastSavedMs || 0);
+    const embMs = Number(embState.lastSavedMs || 0);
+    // Pick whichever is newer; if timestamps equal/missing, prefer localStorage
+    chosen = embMs > lsMs ? embState : lsState;
+  } else {
+    chosen = lsState || embState;
+  }
+  return normalizeState(chosen);
+}
+
+let appState = loadState();
+
+function formatFullTimestamp(d) {
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mmm = months[d.getMonth()];
+  const yyyy = d.getFullYear();
+  let hh = d.getHours();
+  const ampm = hh >= 12 ? "PM" : "AM";
+  hh = hh % 12;
+  if (hh === 0) hh = 12;
+  const min = String(d.getMinutes()).padStart(2, "0");
+  const sec = String(d.getSeconds()).padStart(2, "0");
+  return `${dd}-${mmm}-${yyyy} ${String(hh).padStart(2,"0")}:${min}:${sec} ${ampm}`;
+}
+
+function updateSaveBadge() {
+  const el = document.getElementById("saveStatus");
+  if (el) el.textContent = "Last saved as on: " + (appState.lastSaved || "Not saved yet");
+}
+
+let storageBlocked = false;
+function checkStorageEnvironment() {
+  const warnEl = document.getElementById("storageWarnBanner");
+  const isContentUri = window.location && window.location.protocol === "content:";
+  if (warnEl) {
+    warnEl.classList.toggle("hidden", !(storageBlocked || isContentUri));
+  }
+}
+
+function persistState() {
+  const now = new Date();
+  appState.lastSaved = formatFullTimestamp(now);
+  appState.lastSavedMs = now.getTime();
+  const serialized = JSON.stringify(appState);
+
+  // 1. Keep embedded script tag synced in memory
+  try {
+    const emb = document.getElementById("embeddedStateScript");
+    if (emb) emb.textContent = serialized;
+  } catch (e) {}
+
+  // 2. Save to localStorage
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized);
+    storageBlocked = false;
+  } catch (e) {
+    storageBlocked = true;
+    console.warn("Browser localStorage blocked in this view:", e);
+  }
+
+  // 3. Save to IndexedDB (async backup)
+  saveToIdb(appState);
+
+  updateSaveBadge();
+  checkStorageEnvironment();
+  if (storageBlocked) {
+    const el = document.getElementById("saveStatus");
+    if (el) el.textContent = "⚠️ Temp Mode — Click 💾 Save HTML";
+  }
+}
+
+// Auto-flush on mobile tab switch or close
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    saveToIdb(appState);
+  }
+});
+window.addEventListener("pagehide", () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  saveToIdb(appState);
+});
+
+// =========================================================================
+// OFFICER PROFILE, MANDAL LIST & SHARED CONTROLS SYNC
+// =========================================================================
+function updateOfficerProfile() {
+  appState.appHeading = document.getElementById("appHeadingInput").value;
+  appState.officerName = document.getElementById("officerNameInput").value;
+  appState.designationPrefix = document.getElementById("officerDesigPrefixInput").value;
+  persistState();
+  renderHeaderIdentity();
+}
+
+function renderHeaderIdentity() {
+  const selectedMandal = document.getElementById("mandalSelect").value || appState.mandals[0] || "KHANAPUR";
+  const dispName = (appState.officerName || "DHAVANPELLY SADASHIV").trim().toUpperCase();
+  const prefix = (appState.designationPrefix || "MPSO").trim().toUpperCase();
+  const appHead = (appState.appHeading || "SCR Management").trim();
+  document.title = appHead;
+  document.getElementById("headerAppHeading").textContent = appHead;
+  document.getElementById("headerOfficerName").textContent = dispName;
+  document.getElementById("headerDesignation").textContent = `${prefix} ${selectedMandal.toUpperCase()}`.trim();
+}
+
+function syncMandalSelectors() {
+  const mandals = appState.mandals;
+  const entrySel = document.getElementById("mandalSelect");
+  const previewSel = document.getElementById("previewMandalSelect");
+  const masterSel = document.getElementById("masterMandalSel");
+  const prevVal = entrySel.value || previewSel.value || mandals[0];
+  const prevMaster = masterSel.value || mandals[0];
+
+  const opts = mandals.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+  entrySel.innerHTML = opts;
+  previewSel.innerHTML = opts;
+  masterSel.innerHTML = opts;
+
+  if (mandals.includes(prevVal)) {
+    entrySel.value = prevVal;
+    previewSel.value = prevVal;
+  }
+  if (mandals.includes(prevMaster)) masterSel.value = prevMaster;
+
+  renderHeaderIdentity();
+  renderMandalChips();
+}
+
+function renderMandalChips() {
+  const wrap = document.getElementById("mandalChipsWrap");
+  wrap.innerHTML = appState.mandals.map(m => `
+    <span class="mandal-chip">
+      ${escapeHtml(m)}
+      ${appState.mandals.length > 1 ? `<button title="Remove ${escapeHtml(m)}" onclick="removeMandal('${escapeHtml(m)}')">×</button>` : ''}
+    </span>
+  `).join("");
+}
+
+function addNewMandal() {
+  const inp = document.getElementById("newMandalInput");
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const formatted = raw.charAt(0).toUpperCase() + raw.slice(1);
+  if (appState.mandals.some(m => m.toLowerCase() === formatted.toLowerCase())) {
+    alert("This Mandal already exists.");
+    return;
+  }
+  appState.mandals.push(formatted);
+  appState.normalAreas[formatted] = { Yasangi: createBlankCropMap(), Vanakalam: createBlankCropMap() };
+  appState.rainNormals[formatted] = {};
+  appState.dailyRain[formatted] = {};
+  inp.value = "";
+  persistState();
+  syncMandalSelectors();
+  renderRainfallTab();
+  renderAll();
+  renderMasterNormalArea();
+}
+
+function removeMandal(mandalName) {
+  if (appState.mandals.length <= 1) {
+    alert("At least one Mandal must remain.");
+    return;
+  }
+  if (!confirm(`Remove "${mandalName}" from active Mandals list?`)) return;
+  appState.mandals = appState.mandals.filter(m => m !== mandalName);
+  persistState();
+  syncMandalSelectors();
+  renderRainfallTab();
+  renderAll();
+  renderMasterNormalArea();
+}
+
+// =========================================================================
+// DATE & AUTO-SEASON HELPERS
+// =========================================================================
+function getAutoSeasonForIsoDate(isoDate) {
+  const monthNum = parseInt(isoDate.slice(5, 7), 10);
+  return (monthNum >= 6 && monthNum <= 9) ? "Vanakalam" : "Yasangi";
+}
+
+function setSyncedSeason(val) {
+  document.getElementById("seasonSelect").value = val;
+  document.getElementById("previewSeasonSelect").value = val;
+}
+
+function applyAutoSeasonFromPeriod() {
+  const type = document.getElementById("reportTypeSelect").value;
+  const refIso = type === "weekly"
+    ? document.getElementById("wedDateInput").value
+    : (document.getElementById("monthInput").value + "-01");
+  if (refIso && refIso.length >= 7) {
+    setSyncedSeason(getAutoSeasonForIsoDate(refIso));
+  }
+}
+
+function formatISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function parseISO(str) {
+  const [y, m, d] = str.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function snapToWednesday(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const day = d.getDay();
+  const diff = (3 - day + 7) % 7;
+  d.setDate(d.getDate() + diff);
+  return formatISO(d);
+}
+
+function formatDisplayDate(iso) {
+  const d = parseISO(iso);
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${String(d.getDate()).padStart(2,"0")}-${months[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
+}
+
+function populateWednesdayDropdown(selectedWedIso) {
+  const base = parseISO(selectedWedIso);
+  const options = [];
+  for (let offset = -20; offset <= 20; offset++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + offset * 7);
+    const iso = formatISO(d);
+    const thu = new Date(d);
+    thu.setDate(d.getDate() - 6);
+    options.push(`<option value="${iso}" ${iso === selectedWedIso ? "selected" : ""}>Wed, ${formatDisplayDate(iso)} (${formatDisplayDate(formatISO(thu))} – ${formatDisplayDate(iso)})</option>`);
+  }
+  const optsHtml = options.join("");
+  document.getElementById("wedSelectDropdown").innerHTML = optsHtml;
+  document.getElementById("previewWedSelectDropdown").innerHTML = optsHtml;
+
+  document.getElementById("wedDateInput").value = selectedWedIso;
+  document.getElementById("previewWedDateInput").value = selectedWedIso;
+
+  const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const badgeTxt = "✓ " + dayNames[base.getDay()];
+  document.getElementById("wedDayBadge").textContent = badgeTxt;
+  document.getElementById("previewWedDayBadge").textContent = badgeTxt;
+}
+
+function onWednesdayDropdownChange(wedIso) {
+  populateWednesdayDropdown(wedIso);
+  onPeriodDateChange();
+}
+
+function onCustomDatePicked(picked) {
+  if (!picked) return;
+  const snapped = snapToWednesday(parseISO(picked));
+  populateWednesdayDropdown(snapped);
+  onPeriodDateChange();
+}
+
+function onMonthInputChange(ym) {
+  if (!ym) return;
+  document.getElementById("monthInput").value = ym;
+  document.getElementById("previewMonthInput").value = ym;
+  onPeriodDateChange();
+}
+
+function onMandalChange(mandalVal) {
+  document.getElementById("mandalSelect").value = mandalVal;
+  document.getElementById("previewMandalSelect").value = mandalVal;
+  renderHeaderIdentity();
+  renderAll();
+}
+
+function onReportTypeChange(t) {
+  document.getElementById("reportTypeSelect").value = t;
+  document.getElementById("previewReportTypeSelect").value = t;
+
+  document.getElementById("weekPickerWrap").classList.toggle("hidden", t !== "weekly");
+  document.getElementById("monthPickerWrap").classList.toggle("hidden", t !== "monthly");
+
+  document.getElementById("previewWeekPickerWrap").classList.toggle("hidden", t !== "weekly");
+  document.getElementById("previewMonthPickerWrap").classList.toggle("hidden", t !== "monthly");
+
+  document.getElementById("syncTypeLbl").textContent = t === "weekly" ? "Weekly" : "Monthly";
+
+  onPeriodDateChange();
+}
+
+function onSeasonChange(sVal) {
+  setSyncedSeason(sVal);
+  renderAll();
+}
+
+function onPeriodDateChange() {
+  applyAutoSeasonFromPeriod();
+  const p = getPeriodDates();
+  document.getElementById("rainLogMonthInput").value = p.periodId.slice(0, 7);
+  renderAll();
+  renderRainfallTab();
+}
+
+function getPeriodDates() {
+  const type = document.getElementById("reportTypeSelect").value;
+  if (type === "weekly") {
+    const wedIso = document.getElementById("wedDateInput").value;
+    const wed = parseISO(wedIso);
+    const dates = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(wed);
+      d.setDate(wed.getDate() - i);
+      dates.push(formatISO(d));
+    }
+    return {
+      type: "weekly",
+      periodId: wedIso,
+      endDate: wedIso,
+      dates,
+      label: `Week Ending Wed ${formatDisplayDate(wedIso)} (${formatDisplayDate(dates[0])} to ${formatDisplayDate(wedIso)})`,
+      headerTitle: `WEEKLY SEASON AND CROP CONDITIONS REPORT FOR THE WEEK ENDING ${formatDisplayDate(wedIso)}`
+    };
+  } else {
+    const ym = document.getElementById("monthInput").value;
+    const [y, m] = ym.split("-").map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const dates = [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      dates.push(`${ym}-${String(day).padStart(2, "0")}`);
+    }
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const mTitle = `${monthNames[m-1]}-${String(y).slice(-2)}`;
+    return {
+      type: "monthly",
+      periodId: ym,
+      endDate: dates[dates.length - 1],
+      dates,
+      label: `${monthNames[m-1]} ${y} (01 to ${daysInMonth})`,
+      headerTitle: `MONTHLY SEASON AND CROP CONDITIONS REPORT FOR THE MONTH ${mTitle}`
+    };
+  }
+}
+
+function getNormalRainForDate(mandal, isoDate) {
+  const ym = isoDate.slice(0, 7);
+  const dayIdx = parseInt(isoDate.slice(8, 10), 10) - 1;
+  const arr = appState.rainNormals[mandal]?.[ym];
+  if (arr && arr[dayIdx] !== undefined) return Number(arr[dayIdx]);
+  return 0;
+}
+
+function getActualRainForDate(mandal, isoDate) {
+  const v = appState.dailyRain[mandal]?.[isoDate];
+  return v !== undefined && v !== "" ? Number(v) : 0;
+}
+
+function computeRainSummary(mandal, dates) {
+  let actual = 0;
+  let normal = 0;
+  dates.forEach(d => {
+    actual += getActualRainForDate(mandal, d);
+    normal += getNormalRainForDate(mandal, d);
+  });
+  actual = Math.round(actual * 10) / 10;
+  normal = Math.round(normal * 10) / 10;
+  let dev = 0;
+  let status = "Normal";
+  if (actual === 0 && normal > 0) {
+    dev = -100;
+    status = "No Rain";
+  } else if (normal === 0) {
+    dev = actual > 0 ? 100 : 0;
+    status = actual > 0 ? "Excess" : "Normal";
+  } else {
+    dev = Math.round(((actual - normal) / normal) * 1000) / 10;
+    if (dev >= 20) status = "Excess";
+    else if (dev >= -19.9) status = "Normal";
+    else if (dev >= -59.9) status = "Deficient";
+    else if (dev >= -99.9) status = "Scanty";
+    else status = "No Rain";
+  }
+  return { actual, normal, dev, status };
+}
+
+// =========================================================================
+// 1. DAILY RAINFALL ENTRY TAB
+// =========================================================================
+function renderRainfallTab() {
+  const mandals = appState.mandals;
+  const ym = document.getElementById("rainLogMonthInput").value;
+  const [y, m] = ym.split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  document.getElementById("rainMonthTitle").textContent = `${monthNames[m-1]} ${y}`;
+
+  const colors = ["#dbeafe", "#fef3c7", "#dcfce7", "#fae8ff", "#ffedd5"];
+  const textColors = ["#1e3a8a", "#78350f", "#14532d", "#581c87", "#7c2d12"];
+
+  document.getElementById("rainLogHead").innerHTML = `
+    <tr>
+      <th rowspan="2" style="width:105px;">Date</th>
+      <th rowspan="2" style="width:115px;">Day</th>
+      ${mandals.map((md, i) => `<th colspan="2" style="background:${colors[i % colors.length]}; color:${textColors[i % textColors.length]};">${escapeHtml(md).toUpperCase()} (mm)</th>`).join("")}
+    </tr>
+    <tr>
+      ${mandals.map(() => `<th style="width:95px;">Normal</th><th style="width:120px;">Actual Entry</th>`).join("")}
+    </tr>
+  `;
+
+  const sumNorm = {};
+  const sumAct = {};
+  mandals.forEach(md => { sumNorm[md] = 0; sumAct[md] = 0; });
+
+  let html = "";
+  for (let d = 1; d <= days; d++) {
+    const iso = `${ym}-${String(d).padStart(2,"0")}`;
+    const dt = parseISO(iso);
+    const isWed = dt.getDay() === 3;
+
+    const colsHtml = mandals.map(md => {
+      const norm = getNormalRainForDate(md, iso);
+      const raw = appState.dailyRain[md]?.[iso];
+      const act = raw !== undefined ? raw : "";
+      sumNorm[md] += norm;
+      sumAct[md] += Number(raw || 0);
+      return `
+        <td class="num">${norm.toFixed(1)}</td>
+        <td><input type="number" step="0.1" class="mini-input" placeholder="0.0" value="${act}" onchange="setDailyRain('${escapeHtml(md)}', '${iso}', this.value)" /></td>
+      `;
+    }).join("");
+
+    html += `
+      <tr style="${isWed ? 'background:#fefce8;' : ''}">
+        <td class="center"><strong>${formatDisplayDate(iso)}</strong></td>
+        <td class="center">${dayNames[dt.getDay()]}${isWed ? ' <strong>(Wed)</strong>' : ''}</td>
+        ${colsHtml}
+      </tr>
+    `;
+  }
+
+  html += `
+    <tr class="total-row">
+      <td colspan="2" class="center">MONTH TOTAL (mm)</td>
+      ${mandals.map(md => `<td class="num">${sumNorm[md].toFixed(1)}</td><td class="num">${sumAct[md].toFixed(1)}</td>`).join("")}
+    </tr>
+  `;
+  document.getElementById("rainLogBody").innerHTML = html;
+}
+
+function setDailyRain(mandal, iso, val) {
+  if (!appState.dailyRain[mandal]) appState.dailyRain[mandal] = {};
+  const newVal = val === "" ? 0 : Number(val);
+  if (appState.dailyRain[mandal][iso] === newVal) return;
+  appState.dailyRain[mandal][iso] = newVal;
+  persistState();
+  renderRainfallTab();
+  renderAll();
+}
+
+function fillZeroRainAll() {
+  const ym = document.getElementById("rainLogMonthInput").value;
+  const [y, m] = ym.split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  let changed = false;
+  appState.mandals.forEach(mandal => {
+    if (!appState.dailyRain[mandal]) appState.dailyRain[mandal] = {};
+    for (let d = 1; d <= days; d++) {
+      const iso = `${ym}-${String(d).padStart(2,"0")}`;
+      if (appState.dailyRain[mandal][iso] === undefined) {
+        appState.dailyRain[mandal][iso] = 0;
+        changed = true;
+      }
+    }
+  });
+  if (changed) {
+    persistState();
+    renderRainfallTab();
+    renderAll();
+  }
+}
+
+// =========================================================================
+// 2. STRICT SAME-TYPE CARRY-FORWARD (WEEKLY -> WEEKLY, MONTHLY -> MONTHLY)
+// =========================================================================
+function getReportKey() {
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  return `${mandal}_${p.type}_${p.periodId}_${season}`;
+}
+
+function getPreviousSameTypeReport(mandal, type, periodId, season) {
+  const candidates = [];
+  Object.keys(appState.reports).forEach(k => {
+    const parts = k.split("_");
+    if (parts.length >= 4) {
+      const rSeason = parts[parts.length - 1];
+      const rPid = parts[parts.length - 2];
+      const rType = parts[parts.length - 3];
+      const rMandal = parts.slice(0, parts.length - 3).join("_");
+      // Strict match: same mandal, same type (weekly-to-weekly OR monthly-to-monthly), same season, earlier period
+      if (rMandal === mandal && rType === type && rSeason === season && rPid < periodId) {
+        candidates.push({ pid: rPid, rep: appState.reports[k] });
+      }
+    }
+  });
+  candidates.sort((a, b) => b.pid.localeCompare(a.pid));
+  return candidates.length > 0 ? candidates[0].rep : null;
+}
+
+function computeSameTypeCarryForward(mandal, p, season) {
+  const prevRep = getPreviousSameTypeReport(mandal, p.type, p.periodId, season);
+
+  const defaultWater = [
+    { source: "MAJOR IRRIGATION", status: "None", remarks: "Source not available" },
+    { source: "MEDIUM IRRIGATION", status: mandal === "Dasturabad" ? "None" : "Adequate", remarks: mandal === "Dasturabad" ? "Source not available" : "" },
+    { source: "MINOR IRRIGATION", status: "Adequate", remarks: "" }
+  ];
+
+  const defaultOps = [
+    { item: "TILLAGE OPERATIONS", stage: "None", reason: "" },
+    { item: "SOWINGS", stage: "None", reason: "" },
+    { item: "PADDY TRANSPLANTATION", stage: "None", reason: "" }
+  ];
+
+  const sowing = {};
+  CROPS_22.forEach(c => sowing[c] = { upToLast: 0, during: 0 });
+  let harvest = [];
+
+  if (!prevRep) {
+    return { water: defaultWater, ops: defaultOps, sowing, harvest };
+  }
+
+  // 1. Carry forward Water Position (editable in new report)
+  const water = (prevRep.water && prevRep.water.length)
+    ? JSON.parse(JSON.stringify(prevRep.water))
+    : defaultWater;
+
+  // 2. Carry forward Agriculture Operations (editable in new report)
+  const ops = (prevRep.ops && prevRep.ops.length)
+    ? JSON.parse(JSON.stringify(prevRep.ops))
+    : defaultOps;
+
+  // 3. Carry forward Sowing Particulars (prev upToLast + during -> new upToLast)
+  CROPS_22.forEach(crop => {
+    const prevRow = prevRep.sowing && prevRep.sowing[crop];
+    const prevCum = prevRow
+      ? Math.round((Number(prevRow.upToLast || 0) + Number(prevRow.during || 0)) * 10) / 10
+      : 0;
+    sowing[crop] = { upToLast: prevCum, during: 0 };
+  });
+
+  // 4. Carry forward Harvested Crop Details (prev upToLast + during -> new upToLast)
+  if (prevRep.harvest && prevRep.harvest.length) {
+    harvest = prevRep.harvest.map(h => ({
+      season: h.season || season,
+      crop: h.crop,
+      sown: Number(h.sown || 0),
+      upToLast: Math.round((Number(h.upToLast || 0) + Number(h.during || 0)) * 10) / 10,
+      during: 0,
+      remarks: h.remarks || "Normal Yield",
+      customCropMode: Boolean(h.customCropMode)
+    }));
+  }
+
+  return { water, ops, sowing, harvest };
+}
+
+function buildDefaultReportObj(mandal, p, season) {
+  const carried = computeSameTypeCarryForward(mandal, p, season);
+  return {
+    approved: false,
+    approvedAt: null,
+    water: carried.water,
+    ops: carried.ops,
+    sowing: carried.sowing,
+    cropCondition: "Satisfactory",
+    damages: [],
+    harvest: carried.harvest,
+    remarks: [
+      "1. Seeds are available in open market.",
+      "2. Essential commodities are available in open market.",
+      `3. Drinking water scarcity is not noticed during this ${p.type === "weekly" ? "Week" : "month"}.`,
+      "4. There is no scarcity of fodder."
+    ]
+  };
+}
+
+// Read-only view: does NOT create or save anything in appState.reports
+function getDisplayReport() {
+  const key = getReportKey();
+  if (appState.reports[key]) return appState.reports[key];
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  return buildDefaultReportObj(mandal, p, season);
+}
+
+// Write helper: attaches to appState.reports ONLY when user actually modifies/saves
+function getOrCreateCurrentReport() {
+  const key = getReportKey();
+  if (!appState.reports[key]) {
+    const mandal = document.getElementById("mandalSelect").value;
+    const p = getPeriodDates();
+    const season = document.getElementById("seasonSelect").value;
+    appState.reports[key] = buildDefaultReportObj(mandal, p, season);
+  }
+  return appState.reports[key];
+}
+
+function pullPreviousCarryOver() {
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) {
+    alert("This report is Approved & Locked. Click 'Unlock to Edit' first.");
+    return;
+  }
+  const prevRep = getPreviousSameTypeReport(mandal, p.type, p.periodId, season);
+  if (!prevRep) {
+    alert(`No earlier ${p.type} report found for ${mandal} (${season}) to carry forward from.`);
+    return;
+  }
+  const carried = computeSameTypeCarryForward(mandal, p, season);
+  rep.water = carried.water;
+  rep.ops = carried.ops;
+  CROPS_22.forEach(crop => {
+    if (!rep.sowing[crop]) rep.sowing[crop] = { upToLast: 0, during: 0 };
+    rep.sowing[crop].upToLast = carried.sowing[crop].upToLast;
+  });
+  if (carried.harvest.length > 0) {
+    const mergedHarvest = carried.harvest.map(ch => {
+      const existing = (rep.harvest || []).find(eh => eh.crop === ch.crop && (eh.season || season) === ch.season);
+      return {
+        ...ch,
+        during: existing ? Number(existing.during || 0) : 0,
+        remarks: existing ? existing.remarks : ch.remarks
+      };
+    });
+    // Preserve any newly added harvest rows that weren't in previous report
+    (rep.harvest || []).forEach(eh => {
+      const already = mergedHarvest.some(mh => mh.crop === eh.crop && mh.season === (eh.season || season));
+      if (!already) mergedHarvest.push(eh);
+    });
+    rep.harvest = mergedHarvest;
+  }
+  persistState();
+  renderAll();
+}
+
+function toggleReportApproval(approveState) {
+  const rep = getOrCreateCurrentReport();
+  rep.approved = approveState;
+  rep.approvedAt = approveState ? formatFullTimestamp(new Date()) : null;
+  persistState();
+  renderAll();
+}
+
+function renderAll() {
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  const rep = getDisplayReport();
+  const isLocked = Boolean(rep.approved);
+
+  renderHeaderIdentity();
+  document.querySelectorAll(".mandalLbl").forEach(el => el.textContent = mandal);
+  document.getElementById("opsSeasonLbl").textContent = season;
+  document.getElementById("kpiPeriod").textContent = `${mandal} • ${p.label}`;
+  document.getElementById("previewBadgeText").textContent = `${mandal} — ${p.headerTitle}`;
+  document.getElementById("syncTypeLbl").textContent = p.type === "weekly" ? "Weekly" : "Monthly";
+
+  const banner = document.getElementById("approvalBanner");
+  const badge = document.getElementById("approvalStatusBadge");
+  const tsText = document.getElementById("approvalTimestampText");
+  const btnApp = document.getElementById("btnApproveReport");
+  const btnUnl = document.getElementById("btnUnlockReport");
+  const previewPill = document.getElementById("previewApprovalPill");
+
+  if (isLocked) {
+    banner.className = "approval-bar is-approved";
+    badge.classList.remove("hidden");
+    badge.textContent = "✅ APPROVED";
+    tsText.textContent = rep.approvedAt ? `Approved on ${rep.approvedAt}` : "";
+    btnApp.classList.add("hidden");
+    btnUnl.classList.remove("hidden");
+    previewPill.innerHTML = `<span class="approval-badge badge-approved">✅ APPROVED</span>`;
+  } else {
+    banner.className = "approval-bar";
+    badge.classList.add("hidden");
+    tsText.textContent = "Review entries and click Approve to finalize.";
+    btnApp.classList.remove("hidden");
+    btnUnl.classList.add("hidden");
+    previewPill.innerHTML = "";
+  }
+
+  document.getElementById("btnSyncCarryOver").disabled = isLocked;
+  document.getElementById("cropCondSelect").disabled = isLocked;
+  document.getElementById("btnAddDamage").disabled = isLocked;
+  document.getElementById("btnAddHarvest").disabled = isLocked;
+  document.getElementById("btnSaveEntry").disabled = isLocked;
+  const saveFb = document.getElementById("entrySaveFeedback");
+  if (saveFb) {
+    saveFb.textContent = isLocked
+      ? "Report is Approved & Locked. Click 'Unlock to Edit' above to make changes."
+      : (rep.updatedAt ? `✅ Last saved/updated on: ${rep.updatedAt}` : "Click Save / Update Report to save all entries made so far.");
+  }
+
+  const disAttr = isLocked ? "disabled" : "";
+
+  const rain = computeRainSummary(mandal, p.dates);
+  document.getElementById("kpiRain").textContent = `${rain.actual.toFixed(1)} / ${rain.normal.toFixed(1)}`;
+  const pillCls = "st-" + rain.status.replace(/\s+/g, "");
+  document.getElementById("kpiRainStatus").innerHTML = `${rain.dev.toFixed(1)}% <span class="status-pill ${pillCls}">${rain.status}</span>`;
+
+  // Water Position
+  document.getElementById("waterTableBody").innerHTML = rep.water.map((w, idx) => `
+    <tr>
+      <td><strong>${w.source}</strong></td>
+      <td>
+        <select class="mini-input" ${disAttr} onchange="updateWater(${idx}, 'status', this.value)">
+          <option value="Adequate" ${w.status==='Adequate'?'selected':''}>Adequate (✓)</option>
+          <option value="In-adequate" ${w.status==='In-adequate'?'selected':''}>In-adequate (✓)</option>
+          <option value="None" ${w.status==='None'?'selected':''}>None</option>
+        </select>
+      </td>
+      <td><input type="text" class="mini-input" ${disAttr} value="${escapeHtml(w.remarks)}" onchange="updateWater(${idx}, 'remarks', this.value)" /></td>
+    </tr>
+  `).join("");
+
+  // Agriculture Operations
+  document.getElementById("opsTableBody").innerHTML = rep.ops.map((o, idx) => `
+    <tr>
+      <td><strong>${o.item}</strong></td>
+      <td>
+        <select class="mini-input" ${disAttr} onchange="updateOps(${idx}, 'stage', this.value)">
+          <option value="Commenced" ${o.stage==='Commenced'?'selected':''}>Commenced (✓)</option>
+          <option value="In progress" ${o.stage==='In progress'?'selected':''}>In progress (✓)</option>
+          <option value="Completed" ${o.stage==='Completed'?'selected':''}>Completed (✓)</option>
+          <option value="None" ${o.stage==='None'?'selected':''}>None (No Tick)</option>
+        </select>
+      </td>
+      <td><input type="text" class="mini-input" ${disAttr} value="${escapeHtml(o.reason)}" onchange="updateOps(${idx}, 'reason', this.value)" /></td>
+    </tr>
+  `).join("");
+
+  // Area Sown
+  const normals = appState.normalAreas[mandal]?.[season] || {};
+  let totNorm = 0, totLast = 0, totDur = 0, totCum = 0;
+  let rowsHtml = "";
+  CROPS_22.forEach((crop, idx) => {
+    const norm = Number(normals[crop] || 0);
+    const row = rep.sowing[crop] || { upToLast: 0, during: 0 };
+    const last = Number(row.upToLast || 0);
+    const dur = Number(row.during || 0);
+    const cum = Math.round((last + dur) * 10) / 10;
+    totNorm += norm; totLast += last; totDur += dur; totCum += cum;
+    rowsHtml += `
+      <tr>
+        <td class="center">${idx + 1}</td>
+        <td><strong>${crop}</strong></td>
+        <td class="num">${norm}</td>
+        <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${last}" onchange="updateSowing('${crop}', 'upToLast', this.value)" /></td>
+        <td><input type="number" step="0.1" class="mini-input" ${disAttr} style="background:#fffbeb; border-color:#f59e0b;" value="${dur}" onchange="updateSowing('${crop}', 'during', this.value)" /></td>
+        <td class="num"><strong>${cum}</strong></td>
+      </tr>
+    `;
+  });
+  rowsHtml += `
+    <tr class="total-row">
+      <td colspan="2" class="center">TOTAL</td>
+      <td class="num">${totNorm}</td>
+      <td class="num">${Math.round(totLast * 10) / 10}</td>
+      <td class="num">${Math.round(totDur * 10) / 10}</td>
+      <td class="num">${Math.round(totCum * 10) / 10}</td>
+    </tr>
+  `;
+  document.getElementById("sowingTableBody").innerHTML = rowsHtml;
+  document.getElementById("kpiSown").textContent = `${Math.round(totCum * 10) / 10} / ${totNorm}`;
+
+  // Standing Crops
+  document.getElementById("cropCondSelect").value = rep.cropCondition || "Satisfactory";
+  const isAff = rep.cropCondition === "Affected";
+  document.getElementById("damageWrap").classList.toggle("hidden", !isAff);
+  document.getElementById("damageNilNote").classList.toggle("hidden", isAff);
+  if (isAff) {
+    document.getElementById("damageTableBody").innerHTML = rep.damages.map((d, idx) => {
+      const rowTot = Number(d.adv||0)+Number(d.rain||0)+Number(d.sub||0)+Number(d.hail||0)+Number(d.pest||0)+Number(d.oth||0);
+      return `
+        <tr>
+          <td><input type="text" class="mini-input" ${disAttr} value="${escapeHtml(d.crop)}" onchange="updateDamage(${idx}, 'crop', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.adv||0}" onchange="updateDamage(${idx}, 'adv', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.rain||0}" onchange="updateDamage(${idx}, 'rain', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.sub||0}" onchange="updateDamage(${idx}, 'sub', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.hail||0}" onchange="updateDamage(${idx}, 'hail', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.pest||0}" onchange="updateDamage(${idx}, 'pest', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${d.oth||0}" onchange="updateDamage(${idx}, 'oth', this.value)" /></td>
+          <td class="num"><strong>${rowTot.toFixed(1)}</strong></td>
+          <td class="center"><button class="btn btn-danger" ${disAttr} style="padding:3px 7px;" onclick="removeDamage(${idx})">✕</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Harvest Table
+  const hBody = document.getElementById("harvestTableBody");
+  if (!rep.harvest || rep.harvest.length === 0) {
+    hBody.innerHTML = `<tr><td colspan="10" class="center" style="color:var(--muted);">No crops in harvesting stage yet. Click "+ Add Harvest Crop" when harvesting starts.</td></tr>`;
+  } else {
+    hBody.innerHTML = rep.harvest.map((h, idx) => {
+      const hSeason = h.season || season;
+      const sown = Number(h.sown || 0);
+      const last = Number(h.upToLast || 0);
+      const dur = Number(h.during || 0);
+      const soFar = Math.round((last + dur) * 10) / 10;
+      const pct = sown > 0 ? Math.round((soFar / sown) * 100) : 0;
+      const stdCrops = ["Paddy", "Maize", "Turmeric", "Cotton", "Sesamum"];
+      const isCustom = Boolean(h.customCropMode) || (h.crop && !stdCrops.includes(h.crop));
+      const selVal = isCustom ? "__NEW__" : (h.crop || "Paddy");
+      return `
+        <tr>
+          <td class="center">${idx + 1}</td>
+          <td>
+            <select class="mini-input" ${disAttr} onchange="updateHarvest(${idx}, 'season', this.value)">
+              <option value="Vanakalam" ${hSeason==='Vanakalam'?'selected':''}>Vanakalam</option>
+              <option value="Yasangi" ${hSeason==='Yasangi'?'selected':''}>Yasangi</option>
+            </select>
+          </td>
+          <td>
+            <select class="mini-input" ${disAttr} onchange="onHarvestCropSelect(${idx}, this.value)">
+              <option value="Paddy" ${selVal==='Paddy'?'selected':''}>Paddy</option>
+              <option value="Maize" ${selVal==='Maize'?'selected':''}>Maize</option>
+              <option value="Turmeric" ${selVal==='Turmeric'?'selected':''}>Turmeric</option>
+              <option value="Cotton" ${selVal==='Cotton'?'selected':''}>Cotton</option>
+              <option value="Sesamum" ${selVal==='Sesamum'?'selected':''}>Sesamum</option>
+              <option value="__NEW__" ${selVal==='__NEW__'?'selected':''}>New Entry</option>
+            </select>
+            ${isCustom ? `<input type="text" class="mini-input" style="margin-top:4px; background:#f0fdf4; border-color:#16a34a;" ${disAttr} placeholder="Enter crop name" value="${escapeHtml(h.crop === 'Paddy' && h.customCropMode ? '' : h.crop)}" oninput="updateHarvest(${idx}, 'crop', this.value)" onchange="updateHarvest(${idx}, 'crop', this.value)" />` : ''}
+          </td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${sown}" onchange="updateHarvest(${idx}, 'sown', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} value="${last}" onchange="updateHarvest(${idx}, 'upToLast', this.value)" /></td>
+          <td><input type="number" step="0.1" class="mini-input" ${disAttr} style="background:#fffbeb; border-color:#f59e0b;" value="${dur}" onchange="updateHarvest(${idx}, 'during', this.value)" /></td>
+          <td class="num"><strong>${soFar}</strong></td>
+          <td class="num"><strong>${pct}%</strong></td>
+          <td><input type="text" class="mini-input" ${disAttr} value="${escapeHtml(h.remarks || 'Normal Yield')}" onchange="updateHarvest(${idx}, 'remarks', this.value)" /></td>
+          <td class="center"><button class="btn btn-danger" ${disAttr} style="padding:3px 7px;" onclick="removeHarvest(${idx})">✕</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Remarks
+  document.getElementById("remarksList").innerHTML = rep.remarks.map((r, idx) => `
+    <input type="text" ${disAttr} value="${escapeHtml(r)}" onchange="updateRemark(${idx}, this.value)" />
+  `).join("");
+
+  renderOfficialPreview();
+}
+
+function updateWater(idx, field, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.water[idx][field] = val;
+  if (field === "status" && val === "None") {
+    rep.water[idx].remarks = "Source not available";
+    persistState();
+    renderAll();
+    return;
+  }
+  persistState(); renderOfficialPreview();
+}
+function updateOps(idx, field, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.ops[idx][field] = val;
+  persistState(); renderOfficialPreview();
+}
+function updateSowing(crop, field, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.sowing[crop][field] = Number(val || 0);
+  persistState(); renderAll();
+}
+function saveCurrentPeriod() {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.cropCondition = document.getElementById("cropCondSelect").value;
+  persistState(); renderAll();
+}
+function addDamageRow() {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.damages.push({ crop: "Paddy", adv:0, rain:0, sub:0, hail:0, pest:0, oth:0 });
+  persistState(); renderAll();
+}
+function updateDamage(idx, field, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.damages[idx][field] = field === "crop" ? val : Number(val || 0);
+  persistState(); renderAll();
+}
+function removeDamage(idx) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.damages.splice(idx, 1);
+  persistState(); renderAll();
+}
+function addHarvestRow() {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  const season = document.getElementById("seasonSelect").value;
+  const paddySown = Number(rep.sowing["Paddy"]?.upToLast || 0) + Number(rep.sowing["Paddy"]?.during || 0);
+  rep.harvest.push({ season, crop: "Paddy", sown: paddySown, upToLast: 0, during: 0, remarks: "Normal Yield" });
+  persistState(); renderAll();
+}
+function onHarvestCropSelect(idx, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  if (val === "__NEW__") {
+    rep.harvest[idx].customCropMode = true;
+    if (["Paddy", "Maize", "Turmeric", "Cotton", "Sesamum"].includes(rep.harvest[idx].crop)) {
+      rep.harvest[idx].crop = "";
+    }
+    persistState();
+    renderAll();
+    return;
+  }
+  rep.harvest[idx].customCropMode = false;
+  rep.harvest[idx].crop = val;
+  if (rep.sowing[val] && Number(rep.harvest[idx].sown) === 0) {
+    rep.harvest[idx].sown = Number(rep.sowing[val].upToLast || 0) + Number(rep.sowing[val].during || 0);
+  }
+  persistState();
+  renderAll();
+}
+
+function updateHarvest(idx, field, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.harvest[idx][field] = (field === "season" || field === "crop" || field === "remarks") ? val : Number(val || 0);
+  if (field === "crop" && rep.sowing[val] && Number(rep.harvest[idx].sown) === 0) {
+    rep.harvest[idx].sown = Number(rep.sowing[val].upToLast || 0) + Number(rep.sowing[val].during || 0);
+  }
+  persistState(); renderAll();
+}
+function removeHarvest(idx) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.harvest.splice(idx, 1);
+  persistState(); renderAll();
+}
+function updateRemark(idx, val) {
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) return;
+  rep.remarks[idx] = val;
+  persistState(); renderOfficialPreview();
+}
+
+function saveCurrentReportManual() {
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
+  }
+  const rep = getOrCreateCurrentReport();
+  if (rep.approved) {
+    alert("This report is Approved & Locked. Click 'Unlock to Edit' first.");
+    return;
+  }
+  const nowStr = formatFullTimestamp(new Date());
+  rep.updatedAt = nowStr;
+  persistState();
+  renderAll();
+  const fb = document.getElementById("entrySaveFeedback");
+  if (fb) {
+    fb.textContent = `✅ Report Saved & Updated successfully (${nowStr})`;
+  }
+}
+
+// =========================================================================
+// 3. PREVIEW & CRISP NATIVE VECTOR A4 PDF + SYSTEM PRINT
+// =========================================================================
+function toggleDownloadMenu(evt) {
+  evt.stopPropagation();
+  document.getElementById("downloadMenu").classList.toggle("hidden");
+}
+document.addEventListener("click", () => {
+  const m = document.getElementById("downloadMenu");
+  if (m) m.classList.add("hidden");
+});
+
+function printCleanVectorPDF() {
+  document.getElementById("downloadMenu").classList.add("hidden");
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const prevTitle = document.title;
+  document.title = `${mandal}_${p.type}_${p.periodId}_SeasonCropReport`;
+  window.print();
+  setTimeout(() => { document.title = prevTitle; }, 1000);
+}
+
+// TRUE VECTOR PDF GENERATOR (Times New Roman, Sharp Lines, No Blur / No html2canvas)
+function downloadDirectVectorPDF() {
+  document.getElementById("downloadMenu").classList.add("hidden");
+  const statusEl = document.getElementById("pdfStatusNote");
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  const rep = getDisplayReport();
+  const rain = computeRainSummary(mandal, p.dates);
+  const normals = appState.normalAreas[mandal]?.[season] || {};
+  const periodWord = p.type === "weekly" ? "Week" : "month";
+  const fileName = `${mandal}_${p.type}_${p.periodId}_SeasonCropReport.pdf`;
+
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    statusEl.textContent = "Opening crisp System Print / Save as PDF...";
+    printCleanVectorPDF();
+    return;
+  }
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageW = 210;
+    const ml = 10;
+    const usableW = pageW - ml * 2; // 190mm
+    let y = 10;
+
+    pdf.setTextColor(0, 0, 0);
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.22);
+
+    // Helper: draw underlined centered or left text
+    function drawUnderlinedText(text, x, yPos, align = "left", fontSize = 9.5, style = "bold") {
+      pdf.setFont("times", style);
+      pdf.setFontSize(fontSize);
+      pdf.text(text, x, yPos, { align });
+      const w = pdf.getTextWidth(text);
+      const startX = align === "center" ? x - w / 2 : (align === "right" ? x - w : x);
+      pdf.setLineWidth(0.22);
+      pdf.line(startX, yPos + 0.7, startX + w, yPos + 0.7);
+    }
+
+    // Helper: draw crisp vector checkmark centered at (cx, cy)
+    function drawCheckmark(cx, cy) {
+      const prevW = pdf.getLineWidth();
+      pdf.setLineWidth(0.42);
+      pdf.line(cx - 1.3, cy + 0.1, cx - 0.3, cy + 1.1);
+      pdf.line(cx - 0.3, cy + 1.1, cx + 1.5, cy - 1.1);
+      pdf.setLineWidth(prevW);
+    }
+
+    // Helper: draw crisp vector table row
+    function drawRow(cells, colWidths, rowH, opts = {}) {
+      const { fill = null, bold = false, fontSize = 8.4 } = opts;
+      let cx = ml;
+      let colIdx = 0;
+      for (let i = 0; i < cells.length; i++) {
+        const cell = typeof cells[i] === "object" && cells[i] !== null ? cells[i] : { text: String(cells[i] ?? "") };
+        const span = cell.colspan || 1;
+        let spanW = 0;
+        for (let s = 0; s < span; s++) spanW += (colWidths[colIdx + s] || 0);
+
+        if (fill || cell.fill) {
+          const fc = cell.fill || fill;
+          pdf.setFillColor(fc[0], fc[1], fc[2]);
+          pdf.rect(cx, y, spanW, rowH, "FD");
+        } else {
+          pdf.rect(cx, y, spanW, rowH, "S");
+        }
+
+        if (cell.check) {
+          drawCheckmark(cx + spanW / 2, y + rowH / 2);
+        } else if (cell.text !== "") {
+          pdf.setFont("times", (bold || cell.bold) ? "bold" : "normal");
+          pdf.setFontSize(cell.fontSize || fontSize);
+          const align = cell.align || "left";
+          const pad = 1.4;
+          const lines = pdf.splitTextToSize(String(cell.text), Math.max(2, spanW - pad * 2));
+          const lineH = (cell.fontSize || fontSize) * 0.38;
+          const totalTextH = lines.length * lineH;
+          let ty = y + (rowH - totalTextH) / 2 + lineH * 0.78;
+          let tx = cx + pad;
+          if (align === "center") tx = cx + spanW / 2;
+          else if (align === "right") tx = cx + spanW - pad;
+          lines.forEach(ln => {
+            pdf.text(ln, tx, ty, { align });
+            ty += lineH;
+          });
+        }
+        cx += spanW;
+        colIdx += span;
+      }
+      y += rowH;
+    }
+
+    const HDR_FILL = [235, 238, 241];
+    const TOT_FILL = [244, 245, 247];
+
+    // GOVERNMENT HEADER
+    drawUnderlinedText("GOVERNMENT OF TELANGANA", pageW / 2, y, "center", 12.5, "bold");
+    y += 5;
+    pdf.setFont("times", "bold");
+    pdf.setFontSize(11.5);
+    pdf.text(`OFFICE OF THE TAHSILDAR, ${mandal.toUpperCase()}`, pageW / 2, y, { align: "center" });
+    y += 4.8;
+    drawUnderlinedText(p.headerTitle, pageW / 2, y, "center", 10.2, "bold");
+    y += 6;
+
+    // SECTION I: RAINFALL
+    drawUnderlinedText("I. RAINFALL (in mm.)", ml, y, "left", 9.5, "bold");
+    y += 2;
+    const rainCols = [92, 36];
+    drawRow([
+      { text: `a) Actual Rainfall during the ${periodWord}`, align: "left" },
+      { text: `${rain.actual.toFixed(1)} mm`, align: "right", bold: true }
+    ], rainCols, 4.7, { fontSize: 8.8 });
+    drawRow([
+      { text: `b) Normal Rainfall of the ${periodWord}`, align: "left" },
+      { text: `${rain.normal.toFixed(1)} mm`, align: "right", bold: true }
+    ], rainCols, 4.7, { fontSize: 8.8 });
+    drawRow([
+      { text: `c) % of deviation over normal`, align: "left" },
+      { text: `${rain.dev.toFixed(1)} %`, align: "right", bold: true }
+    ], rainCols, 4.7, { fontSize: 8.8 });
+    drawRow([
+      { text: `d) Status of Rainfall during the ${periodWord}`, align: "left" },
+      { text: rain.status, align: "center", bold: true }
+    ], rainCols, 4.7, { fontSize: 8.8 });
+
+    y += 3.2;
+    pdf.setFont("times", "normal");
+    pdf.setFontSize(7.8);
+    pdf.text("(Excess: +20% and above; Normal: -19% to +19%; Deficient: -20% to -59%; Scanty: -60% to -99%; No Rain: -100%)", ml, y);
+    y += 4.5;
+
+    // DAY WISE RAINFALL
+    drawUnderlinedText(`DAY WISE RAINFALL RECEIVED (in mm) DURING THE ${periodWord.toUpperCase()}`, ml, y, "left", 9.2, "bold");
+    y += 2;
+    if (p.type === "weekly") {
+      const wCols = [30, 19, 19, 19, 19, 19, 19, 19, 27];
+      drawRow(
+        [{ text: "Date", align: "center" }, ...p.dates.map(d => ({ text: String(parseInt(d.slice(8,10),10)), align: "center" })), { text: "Total", align: "center" }],
+        wCols, 4.8, { fill: HDR_FILL, bold: true, fontSize: 8.5 }
+      );
+      drawRow(
+        [{ text: "Rainfall (mm)", align: "left", bold: true }, ...p.dates.map(d => ({ text: getActualRainForDate(mandal, d).toFixed(1), align: "right" })), { text: rain.actual.toFixed(1), align: "right", bold: true }],
+        wCols, 4.8, { fontSize: 8.5 }
+      );
+    } else {
+      const d1 = p.dates.slice(0, 16);
+      const d2 = p.dates.slice(16);
+      const c1W = [22, ...Array(d1.length).fill((usableW - 22) / d1.length)];
+      drawRow([{ text: "Date", align: "center" }, ...d1.map(d => ({ text: String(parseInt(d.slice(8,10),10)), align: "center" }))], c1W, 4.5, { fill: HDR_FILL, bold: true, fontSize: 7.8 });
+      drawRow([{ text: "Rainfall", align: "left", bold: true }, ...d1.map(d => ({ text: getActualRainForDate(mandal, d).toFixed(1), align: "right" }))], c1W, 4.5, { fontSize: 7.8 });
+
+      const c2W = [22, ...Array(d2.length).fill((usableW - 22 - 16) / d2.length), 16];
+      drawRow([{ text: "Date", align: "center" }, ...d2.map(d => ({ text: String(parseInt(d.slice(8,10),10)), align: "center" })), { text: "Total", align: "center" }], c2W, 4.5, { fill: HDR_FILL, bold: true, fontSize: 7.8 });
+      drawRow([{ text: "Rainfall", align: "left", bold: true }, ...d2.map(d => ({ text: getActualRainForDate(mandal, d).toFixed(1), align: "right" })), { text: rain.actual.toFixed(1), align: "right", bold: true }], c2W, 4.5, { fontSize: 7.8 });
+    }
+
+    // SECTION II: WATER POSITION
+    y += 4.5;
+    drawUnderlinedText("II. WATER POSITION - SOURCE - WISE", ml, y, "left", 9.5, "bold");
+    y += 2;
+    const waterCols = [52, 24, 26, 88];
+    drawRow([
+      { text: "Source / Category", align: "center" },
+      { text: "Adequate", align: "center" },
+      { text: "In-adequate", align: "center" },
+      { text: "Remarks", align: "center" }
+    ], waterCols, 4.8, { fill: HDR_FILL, bold: true, fontSize: 8.5 });
+    rep.water.forEach(w => {
+      drawRow([
+        { text: w.source, align: "left" },
+        { check: w.status === "Adequate", text: "" },
+        { check: w.status === "In-adequate", text: "" },
+        { text: w.remarks || "", align: "left" }
+      ], waterCols, 4.7, { fontSize: 8.5 });
+    });
+
+    // SECTION III(a): AGRICULTURE OPERATIONS
+    y += 4.5;
+    drawUnderlinedText(`III. a) DETAILS OF AGRICULTURE OPERATIONS (${season})`, ml, y, "left", 9.5, "bold");
+    y += 2;
+    const opsCols = [48, 22, 22, 22, 76];
+    drawRow([
+      { text: "Item", align: "center" },
+      { text: "Commenced", align: "center" },
+      { text: "In progress", align: "center" },
+      { text: "Completed", align: "center" },
+      { text: "Reasons for not commencement", align: "center" }
+    ], opsCols, 4.8, { fill: HDR_FILL, bold: true, fontSize: 8.3 });
+    rep.ops.forEach(o => {
+      drawRow([
+        { text: o.item, align: "left" },
+        { check: o.stage === "Commenced", text: "" },
+        { check: o.stage === "In progress", text: "" },
+        { check: o.stage === "Completed", text: "" },
+        { text: o.reason || "", align: "left" }
+      ], opsCols, 4.7, { fontSize: 8.4 });
+    });
+
+    // SECTION III(b): AREA SOWN
+    y += 4.5;
+    drawUnderlinedText(`b) AREA SOWN DURING THE ${periodWord.toUpperCase()}    SEASON: ${season}    (Area in Acres)`, ml, y, "left", 9.5, "bold");
+    y += 2;
+    const cropCols = [8, 24, 15.5, 15.5, 15.5, 16.5, 8, 24, 15.5, 15.5, 15.5, 16.5];
+    drawRow([
+      { text: "S.No", align: "center" }, { text: "Crop", align: "center" }, { text: "Normal Area", align: "center" },
+      { text: `Up to last ${periodWord}`, align: "center" }, { text: `During ${periodWord}`, align: "center" }, { text: "Cumulative Area", align: "center" },
+      { text: "S.No", align: "center" }, { text: "Crop", align: "center" }, { text: "Normal Area", align: "center" },
+      { text: `Up to last ${periodWord}`, align: "center" }, { text: `During ${periodWord}`, align: "center" }, { text: "Cumulative Area", align: "center" }
+    ], cropCols, 7.2, { fill: HDR_FILL, bold: true, fontSize: 7.6 });
+
+    let totNorm = 0, totLast = 0, totDur = 0, totCum = 0;
+    for (let i = 0; i < 11; i++) {
+      const c1 = CROPS_22[i], c2 = CROPS_22[i + 11];
+      const n1 = Number(normals[c1]||0), l1 = Number(rep.sowing[c1]?.upToLast||0), d1 = Number(rep.sowing[c1]?.during||0), cm1 = Math.round((l1+d1)*10)/10;
+      const n2 = Number(normals[c2]||0), l2 = Number(rep.sowing[c2]?.upToLast||0), d2 = Number(rep.sowing[c2]?.during||0), cm2 = Math.round((l2+d2)*10)/10;
+      totNorm += n1 + n2; totLast += l1 + l2; totDur += d1 + d2; totCum += cm1 + cm2;
+      drawRow([
+        { text: String(i+1), align: "center" }, { text: c1, align: "left" }, { text: String(n1), align: "right" },
+        { text: String(l1), align: "right" }, { text: String(d1), align: "right" }, { text: String(cm1), align: "right" },
+        { text: String(i+12), align: "center" }, { text: c2, align: "left" }, { text: String(n2), align: "right" },
+        { text: String(l2), align: "right" }, { text: String(d2), align: "right" }, { text: String(cm2), align: "right" }
+      ], cropCols, 4.4, { fontSize: 8.1 });
+    }
+    drawRow([
+      { text: "", colspan: 7, fill: TOT_FILL },
+      { text: "TOTAL", align: "center", bold: true, fill: TOT_FILL },
+      { text: String(totNorm), align: "right", bold: true, fill: TOT_FILL },
+      { text: String(Math.round(totLast*10)/10), align: "right", bold: true, fill: TOT_FILL },
+      { text: String(Math.round(totDur*10)/10), align: "right", bold: true, fill: TOT_FILL },
+      { text: String(Math.round(totCum*10)/10), align: "right", bold: true, fill: TOT_FILL }
+    ], cropCols, 4.8, { bold: true, fontSize: 8.3 });
+
+    // SECTION III(c): STANDING CROPS
+    y += 4.5;
+    const condTxt = `c) CONDITION OF STANDING CROPS:   1. Satisfactory (${rep.cropCondition === "Satisfactory" ? "Yes" : "  "})   2. Affected (${rep.cropCondition === "Affected" ? "Yes" : "  "})`;
+    drawUnderlinedText(condTxt, ml, y, "left", 9.2, "bold");
+    y += 2;
+    const dmgCols = [9, 27, 22, 20, 22, 18, 16, 32, 24];
+    drawRow([
+      { text: "S.No", align: "center" }, { text: "Crop", align: "center" }, { text: "Adverse Weather", align: "center" },
+      { text: "Heavy Rains", align: "center" }, { text: "Submergence", align: "center" }, { text: "Hail storm", align: "center" },
+      { text: "Pest", align: "center" }, { text: "Others (Sand Cast)", align: "center" }, { text: "Total (Hect.)", align: "center" }
+    ], dmgCols, 6.2, { fill: HDR_FILL, bold: true, fontSize: 7.7 });
+
+    if (rep.cropCondition === "Affected" && rep.damages.length > 0) {
+      rep.damages.forEach((d, i) => {
+        const t = Number(d.adv||0)+Number(d.rain||0)+Number(d.sub||0)+Number(d.hail||0)+Number(d.pest||0)+Number(d.oth||0);
+        drawRow([
+          { text: String(i+1), align: "center" }, { text: d.crop || "", align: "left" },
+          { text: String(d.adv||0), align: "right" }, { text: String(d.rain||0), align: "right" },
+          { text: String(d.sub||0), align: "right" }, { text: String(d.hail||0), align: "right" },
+          { text: String(d.pest||0), align: "right" }, { text: String(d.oth||0), align: "right" },
+          { text: t.toFixed(1), align: "right", bold: true }
+        ], dmgCols, 4.6, { fontSize: 8.1 });
+      });
+    } else {
+      drawRow([{ text: "NIL", colspan: 9, align: "center", bold: true }], dmgCols, 4.6, { fontSize: 8.4 });
+    }
+
+    // SECTION III(d): STAGE OF HARVEST
+    y += 4.5;
+    drawUnderlinedText("d) STAGE OF HARVEST DURING THE PERIOD -- (Area in Acres)", ml, y, "left", 9.2, "bold");
+    y += 2;
+    const harvCols = [10, 22, 32, 28, 30, 24, 44];
+    drawRow([
+      { text: "S.No", align: "center" }, { text: "Season", align: "center" }, { text: "Name of the Crop", align: "center" },
+      { text: "Cumulative area sown", align: "center" }, { text: "Extent Harvested so far", align: "center" },
+      { text: "Percentage of Harvest", align: "center" }, { text: "Remarks", align: "center" }
+    ], harvCols, 6.4, { fill: HDR_FILL, bold: true, fontSize: 7.8 });
+
+    if (rep.harvest && rep.harvest.length > 0) {
+      rep.harvest.forEach((h, i) => {
+        const sown = Number(h.sown||0);
+        const soFar = Math.round((Number(h.upToLast||0) + Number(h.during||0)) * 10) / 10;
+        const pct = sown > 0 ? Math.round((soFar / sown) * 100) : 0;
+        drawRow([
+          { text: String(i+1), align: "center" }, { text: h.season || season, align: "center" },
+          { text: h.crop || "", align: "left" }, { text: String(sown), align: "right" },
+          { text: String(soFar), align: "right" }, { text: String(pct), align: "right" },
+          { text: h.remarks || "", align: "left" }
+        ], harvCols, 4.6, { fontSize: 8.2 });
+      });
+    } else {
+      drawRow([
+        { text: "1", align: "center" }, { text: "-", align: "center" }, { text: "-", align: "left" },
+        { text: "0", align: "right" }, { text: "0", align: "right" }, { text: "0", align: "right" },
+        { text: "NIL", align: "left" }
+      ], harvCols, 4.6, { fontSize: 8.2 });
+    }
+
+    // GENERAL REMARKS
+    y += 4.5;
+    drawUnderlinedText("GENERAL REMARKS", ml, y, "left", 9.2, "bold");
+    y += 4;
+    pdf.setFont("times", "normal");
+    pdf.setFontSize(8.8);
+    rep.remarks.forEach(rem => {
+      const lines = pdf.splitTextToSize(String(rem || ""), usableW);
+      lines.forEach(ln => {
+        pdf.text(ln, ml, y);
+        y += 3.9;
+      });
+    });
+
+    // TAHSILDAR SIGNATURE AT BOTTOM RIGHT
+    const signY = Math.min(282, Math.max(y + 10, 270));
+    pdf.setFont("times", "bold");
+    pdf.setFontSize(10.5);
+    pdf.text("TAHSILDAR", pageW - ml - 16, signY, { align: "center" });
+    pdf.text(mandal.toUpperCase(), pageW - ml - 16, signY + 4.8, { align: "center" });
+
+    pdf.save(fileName);
+    statusEl.textContent = `✓ Downloaded crisp vector A4 PDF: ${fileName}`;
+  } catch (err) {
+    console.error("Vector PDF error:", err);
+    statusEl.textContent = "Opening System Print / Save as PDF...";
+    printCleanVectorPDF();
+  }
+}
+
+function renderOfficialPreview() {
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  const rep = getDisplayReport();
+  const rain = computeRainSummary(mandal, p.dates);
+  const normals = appState.normalAreas[mandal]?.[season] || {};
+  const periodWord = p.type === "weekly" ? "Week" : "month";
+
+  let rainTableHtml = "";
+  if (p.type === "weekly") {
+    const hdrs = p.dates.map(d => `<th>${parseInt(d.slice(8,10),10)}</th>`).join("");
+    const vals = p.dates.map(d => `<td class="num">${getActualRainForDate(mandal, d).toFixed(1)}</td>`).join("");
+    rainTableHtml = `
+      <table>
+        <tr><th>Date</th>${hdrs}<th>Total</th></tr>
+        <tr><td><strong>Rainfall (mm)</strong></td>${vals}<td class="num"><strong>${rain.actual.toFixed(1)}</strong></td></tr>
+      </table>
+    `;
+  } else {
+    const half = 16;
+    const d1 = p.dates.slice(0, half);
+    const d2 = p.dates.slice(half);
+    const h1 = d1.map(d => `<th>${parseInt(d.slice(8,10),10)}</th>`).join("");
+    const v1 = d1.map(d => `<td class="num">${getActualRainForDate(mandal, d).toFixed(1)}</td>`).join("");
+    const h2 = d2.map(d => `<th>${parseInt(d.slice(8,10),10)}</th>`).join("");
+    const v2 = d2.map(d => `<td class="num">${getActualRainForDate(mandal, d).toFixed(1)}</td>`).join("");
+    rainTableHtml = `
+      <table>
+        <tr><th>Date</th>${h1}</tr>
+        <tr><td><strong>Rainfall</strong></td>${v1}</tr>
+        <tr><th>Date</th>${h2}<th>Total</th></tr>
+        <tr><td><strong>Rainfall</strong></td>${v2}<td class="num"><strong>${rain.actual.toFixed(1)}</strong></td></tr>
+      </table>
+    `;
+  }
+
+  let cropRowsHtml = "";
+  let totNorm = 0, totLast = 0, totDur = 0, totCum = 0;
+  for (let i = 0; i < 11; i++) {
+    const c1 = CROPS_22[i];
+    const c2 = CROPS_22[i + 11];
+    const n1 = Number(normals[c1]||0), l1 = Number(rep.sowing[c1]?.upToLast||0), d1 = Number(rep.sowing[c1]?.during||0), cm1 = Math.round((l1+d1)*10)/10;
+    const n2 = Number(normals[c2]||0), l2 = Number(rep.sowing[c2]?.upToLast||0), d2 = Number(rep.sowing[c2]?.during||0), cm2 = Math.round((l2+d2)*10)/10;
+    totNorm += n1 + n2; totLast += l1 + l2; totDur += d1 + d2; totCum += cm1 + cm2;
+    cropRowsHtml += `
+      <tr>
+        <td class="center">${i+1}</td>
+        <td>${c1}</td>
+        <td class="num">${n1}</td>
+        <td class="num">${l1}</td>
+        <td class="num">${d1}</td>
+        <td class="num">${cm1}</td>
+        <td class="center">${i+12}</td>
+        <td>${c2}</td>
+        <td class="num">${n2}</td>
+        <td class="num">${l2}</td>
+        <td class="num">${d2}</td>
+        <td class="num">${cm2}</td>
+      </tr>
+    `;
+  }
+  cropRowsHtml += `
+    <tr class="total-row">
+      <td colspan="7"></td>
+      <td class="center">TOTAL</td>
+      <td class="num">${totNorm}</td>
+      <td class="num">${Math.round(totLast*10)/10}</td>
+      <td class="num">${Math.round(totDur*10)/10}</td>
+      <td class="num">${Math.round(totCum*10)/10}</td>
+    </tr>
+  `;
+
+  let damageHtml = `<tr><td colspan="9" class="center"><strong>NIL</strong></td></tr>`;
+  if (rep.cropCondition === "Affected" && rep.damages.length > 0) {
+    damageHtml = rep.damages.map((d, i) => {
+      const t = Number(d.adv||0)+Number(d.rain||0)+Number(d.sub||0)+Number(d.hail||0)+Number(d.pest||0)+Number(d.oth||0);
+      return `<tr><td class="center">${i+1}</td><td>${escapeHtml(d.crop)}</td><td class="num">${d.adv||0}</td><td class="num">${d.rain||0}</td><td class="num">${d.sub||0}</td><td class="num">${d.hail||0}</td><td class="num">${d.pest||0}</td><td class="num">${d.oth||0}</td><td class="num"><strong>${t.toFixed(1)}</strong></td></tr>`;
+    }).join("");
+  }
+
+  let harvestHtml = `<tr><td class="center">1</td><td class="center">—</td><td>—</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td>NIL</td></tr>`;
+  if (rep.harvest && rep.harvest.length > 0) {
+    harvestHtml = rep.harvest.map((h, i) => {
+      const sown = Number(h.sown||0);
+      const soFar = Math.round((Number(h.upToLast||0) + Number(h.during||0)) * 10) / 10;
+      const pct = sown > 0 ? Math.round((soFar / sown) * 100) : 0;
+      return `
+        <tr>
+          <td class="center">${i+1}</td>
+          <td class="center">${escapeHtml(h.season || season)}</td>
+          <td>${escapeHtml(h.crop)}</td>
+          <td class="num">${sown}</td>
+          <td class="num">${soFar}</td>
+          <td class="num">${pct}</td>
+          <td>${escapeHtml(h.remarks || "")}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("officialSheet").innerHTML = `
+    <div>
+      <div class="gov-head">
+        <div class="l1">GOVERNMENT OF TELANGANA</div>
+        <div class="l2">OFFICE OF THE TAHSILDAR, ${mandal.toUpperCase()}</div>
+        <div class="l3">${p.headerTitle}</div>
+      </div>
+
+      <div class="sec-title">I. RAINFALL (in mm.)</div>
+      <table style="width:68%;">
+        <tr><td>a) Actual Rainfall during the ${periodWord}</td><td class="num"><strong>${rain.actual.toFixed(1)} mm</strong></td></tr>
+        <tr><td>b) Normal Rainfall of the ${periodWord}</td><td class="num"><strong>${rain.normal.toFixed(1)} mm</strong></td></tr>
+        <tr><td>c) % of deviation over normal</td><td class="num"><strong>${rain.dev.toFixed(1)} %</strong></td></tr>
+        <tr><td>d) Status of Rainfall during the ${periodWord}</td><td class="center"><strong>${rain.status}</strong></td></tr>
+      </table>
+      <div style="font-size:8.5pt; margin-bottom:4px;">(Excess: +20% and above; Normal: -19% to +19%; Deficient: -20% to -59%; Scanty: -60% to -99%; No Rain: -100%)</div>
+
+      <div class="sec-title">DAY WISE RAINFALL RECEIVED (in mm) DURING THE ${periodWord.toUpperCase()}</div>
+      ${rainTableHtml}
+
+      <div class="sec-title">II. WATER POSITION - SOURCE - WISE</div>
+      <table>
+        <tr><th>Source / Category</th><th>Adequate</th><th>In-adequate</th><th>Remarks</th></tr>
+        ${rep.water.map(w => `
+          <tr>
+            <td>${w.source}</td>
+            <td class="center">${w.status === "Adequate" ? "✓" : ""}</td>
+            <td class="center">${w.status === "In-adequate" ? "✓" : ""}</td>
+            <td>${escapeHtml(w.remarks)}</td>
+          </tr>
+        `).join("")}
+      </table>
+
+      <div class="sec-title">III. a) DETAILS OF AGRICULTURE OPERATIONS (${season})</div>
+      <table>
+        <tr><th>Item</th><th>Commenced</th><th>In progress</th><th>Completed</th><th>Reasons for not commencement</th></tr>
+        ${rep.ops.map(o => `
+          <tr>
+            <td>${o.item}</td>
+            <td class="center">${o.stage === "Commenced" ? "✓" : ""}</td>
+            <td class="center">${o.stage === "In progress" ? "✓" : ""}</td>
+            <td class="center">${o.stage === "Completed" ? "✓" : ""}</td>
+            <td>${escapeHtml(o.reason)}</td>
+          </tr>
+        `).join("")}
+      </table>
+
+      <div class="sec-title">b) AREA SOWN DURING THE ${periodWord.toUpperCase()} &nbsp;&nbsp; SEASON: ${season} &nbsp;&nbsp; (Area in Acres)</div>
+      <table>
+        <tr>
+          <th>S.No</th><th>Crop</th><th>Normal Area</th><th>Up to last ${periodWord}</th><th>During the ${periodWord}</th><th>Cumulative Area</th>
+          <th>S.No</th><th>Crop</th><th>Normal Area</th><th>Up to last ${periodWord}</th><th>During the ${periodWord}</th><th>Cumulative Area</th>
+        </tr>
+        ${cropRowsHtml}
+      </table>
+
+      <div class="sec-title">c) CONDITION OF STANDING CROPS: &nbsp;&nbsp; 1. Satisfactory (${rep.cropCondition === "Satisfactory" ? "✓" : " "}) &nbsp; 2. Affected (${rep.cropCondition === "Affected" ? "✓" : " "})</div>
+      <table>
+        <tr><th>S.No</th><th>Crop</th><th>Adverse Weather</th><th>Heavy Rains</th><th>Submergence</th><th>Hail storm</th><th>Pest</th><th>Others (Sand Cast)</th><th>Total (Hect.)</th></tr>
+        ${damageHtml}
+      </table>
+
+      <div class="sec-title">d) STAGE OF HARVEST DURING THE PERIOD -- (Area in Acres)</div>
+      <table>
+        <tr><th>S.No</th><th>Season</th><th>Name of the Crop</th><th>Cumulative area sown</th><th>Extent of area Harvested so far</th><th>Percentage of Harvest</th><th>Remarks</th></tr>
+        ${harvestHtml}
+      </table>
+
+      <div class="sec-title">GENERAL REMARKS</div>
+      <div class="remarks-box">
+        ${rep.remarks.map(r => `<div>${escapeHtml(r)}</div>`).join("")}
+      </div>
+    </div>
+
+    <div class="sign-block">
+      TAHSILDAR<br/>
+      ${mandal.toUpperCase()}
+    </div>
+  `;
+}
+
+// =========================================================================
+// STYLED .XLSX GENERATOR
+// =========================================================================
+function downloadFormattedXLSX() {
+  document.getElementById("downloadMenu").classList.add("hidden");
+  const mandal = document.getElementById("mandalSelect").value;
+  const p = getPeriodDates();
+  const season = document.getElementById("seasonSelect").value;
+  const rep = getDisplayReport();
+  const rain = computeRainSummary(mandal, p.dates);
+  const normals = appState.normalAreas[mandal]?.[season] || {};
+  const periodWord = p.type === "weekly" ? "Week" : "month";
+
+  const rows = [];
+  const merges = [];
+
+  function addRow(cells, height = 22) {
+    rows.push({ cells, height });
+    return rows.length;
+  }
+
+  let r = addRow([{ v: "GOVERNMENT OF TELANGANA", t: "s", s: 1 }], 24);
+  merges.push(`A${r}:L${r}`);
+  r = addRow([{ v: `OFFICE OF THE TAHSILDAR, ${mandal.toUpperCase()}`, t: "s", s: 1 }], 22);
+  merges.push(`A${r}:L${r}`);
+  r = addRow([{ v: p.headerTitle, t: "s", s: 1 }], 22);
+  merges.push(`A${r}:L${r}`);
+
+  r = addRow([{ v: "I. RAINFALL (in mm.)", t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  const rainRows = [
+    [`a) Actual Rainfall during the ${periodWord}`, `${rain.actual.toFixed(1)} mm`],
+    [`b) Normal Rainfall of the ${periodWord}`, `${rain.normal.toFixed(1)} mm`],
+    [`c) % of deviation over normal`, `${rain.dev.toFixed(1)} %`],
+    [`d) Status of Rainfall during the ${periodWord}`, rain.status]
+  ];
+  rainRows.forEach(rr => {
+    const rowCells = Array(12).fill(null).map((_, idx) => ({ v: "", t: "s", s: idx < 6 ? 4 : 0 }));
+    rowCells[0] = { v: rr[0], t: "s", s: 4 };
+    rowCells[4] = { v: rr[1], t: "s", s: 5 };
+    rowCells[5] = { v: "", t: "s", s: 5 };
+    const idx = addRow(rowCells, 20);
+    merges.push(`A${idx}:D${idx}`);
+    merges.push(`E${idx}:F${idx}`);
+  });
+
+  r = addRow([{ v: "(Excess: +20% and above; Normal: -19% to +19%; Deficient: -20% to -59%; Scanty: -60% to -99%; No Rain: -100%)", t: "s", s: 0 }], 18);
+  merges.push(`A${r}:L${r}`);
+
+  r = addRow([{ v: `DAY WISE RAINFALL RECEIVED (in mm) DURING THE ${periodWord.toUpperCase()}`, t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  if (p.type === "weekly") {
+    const hdr = [{ v: "Date", t: "s", s: 3 }];
+    p.dates.forEach(d => hdr.push({ v: parseInt(d.slice(8,10),10), t: "n", s: 3 }));
+    hdr.push({ v: "Total", t: "s", s: 3 });
+    addRow(hdr, 20);
+
+    const val = [{ v: "Rainfall (mm)", t: "s", s: 4 }];
+    p.dates.forEach(d => val.push({ v: getActualRainForDate(mandal, d), t: "n", s: 6 }));
+    val.push({ v: rain.actual, t: "n", s: 7 });
+    addRow(val, 20);
+  } else {
+    const d1 = p.dates.slice(0, 16);
+    const d2 = p.dates.slice(16);
+    const h1 = [{ v: "Date", t: "s", s: 3 }, ...d1.map(d => ({ v: parseInt(d.slice(8,10),10), t: "n", s: 3 }))];
+    const v1 = [{ v: "Rainfall", t: "s", s: 4 }, ...d1.map(d => ({ v: getActualRainForDate(mandal, d), t: "n", s: 6 }))];
+    addRow(h1, 20);
+    addRow(v1, 20);
+
+    const h2 = [{ v: "Date", t: "s", s: 3 }, ...d2.map(d => ({ v: parseInt(d.slice(8,10),10), t: "n", s: 3 })), { v: "Total", t: "s", s: 3 }];
+    const v2 = [{ v: "Rainfall", t: "s", s: 4 }, ...d2.map(d => ({ v: getActualRainForDate(mandal, d), t: "n", s: 6 })), { v: rain.actual, t: "n", s: 7 }];
+    addRow(h2, 20);
+    addRow(v2, 20);
+  }
+
+  r = addRow([{ v: "II. WATER POSITION - SOURCE - WISE", t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  const wHdr = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 3 }));
+  wHdr[0].v = "Source / Category";
+  wHdr[3].v = "Adequate";
+  wHdr[5].v = "In-adequate";
+  wHdr[7].v = "Remarks";
+  r = addRow(wHdr, 21);
+  merges.push(`A${r}:C${r}`, `D${r}:E${r}`, `F${r}:G${r}`, `H${r}:L${r}`);
+
+  rep.water.forEach(w => {
+    const wc = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 4 }));
+    wc[0] = { v: w.source, t: "s", s: 4 };
+    wc[3] = { v: w.status === "Adequate" ? "✓" : "", t: "s", s: 5 };
+    wc[5] = { v: w.status === "In-adequate" ? "✓" : "", t: "s", s: 5 };
+    wc[7] = { v: w.remarks || "", t: "s", s: 4 };
+    const idx = addRow(wc, 20);
+    merges.push(`A${idx}:C${idx}`, `D${idx}:E${idx}`, `F${idx}:G${idx}`, `H${idx}:L${idx}`);
+  });
+
+  r = addRow([{ v: `III. a) DETAILS OF AGRICULTURE OPERATIONS (${season})`, t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  const oHdr = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 3 }));
+  oHdr[0].v = "Item";
+  oHdr[3].v = "Commenced";
+  oHdr[5].v = "In progress";
+  oHdr[7].v = "Completed";
+  oHdr[9].v = "Reasons for not commencement";
+  r = addRow(oHdr, 22);
+  merges.push(`A${r}:C${r}`, `D${r}:E${r}`, `F${r}:G${r}`, `H${r}:I${r}`, `J${r}:L${r}`);
+
+  rep.ops.forEach(o => {
+    const oc = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 4 }));
+    oc[0] = { v: o.item, t: "s", s: 4 };
+    oc[3] = { v: o.stage === "Commenced" ? "✓" : "", t: "s", s: 5 };
+    oc[5] = { v: o.stage === "In progress" ? "✓" : "", t: "s", s: 5 };
+    oc[7] = { v: o.stage === "Completed" ? "✓" : "", t: "s", s: 5 };
+    oc[9] = { v: o.reason || "", t: "s", s: 4 };
+    const idx = addRow(oc, 20);
+    merges.push(`A${idx}:C${idx}`, `D${idx}:E${idx}`, `F${idx}:G${idx}`, `H${idx}:I${idx}`, `J${idx}:L${idx}`);
+  });
+
+  r = addRow([{ v: `b) AREA SOWN DURING THE ${periodWord.toUpperCase()}    SEASON: ${season}    (Area in Acres)`, t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  addRow([
+    { v: "S.No", t: "s", s: 3 }, { v: "Crop", t: "s", s: 3 }, { v: "Normal Area", t: "s", s: 3 },
+    { v: `Up to last ${periodWord}`, t: "s", s: 3 }, { v: `During ${periodWord}`, t: "s", s: 3 }, { v: "Cumulative Area", t: "s", s: 3 },
+    { v: "S.No", t: "s", s: 3 }, { v: "Crop", t: "s", s: 3 }, { v: "Normal Area", t: "s", s: 3 },
+    { v: `Up to last ${periodWord}`, t: "s", s: 3 }, { v: `During ${periodWord}`, t: "s", s: 3 }, { v: "Cumulative Area", t: "s", s: 3 }
+  ], 28);
+
+  let totNorm = 0, totLast = 0, totDur = 0, totCum = 0;
+  for (let i = 0; i < 11; i++) {
+    const c1 = CROPS_22[i], c2 = CROPS_22[i + 11];
+    const n1 = Number(normals[c1]||0), l1 = Number(rep.sowing[c1]?.upToLast||0), d1 = Number(rep.sowing[c1]?.during||0), cm1 = Math.round((l1+d1)*10)/10;
+    const n2 = Number(normals[c2]||0), l2 = Number(rep.sowing[c2]?.upToLast||0), d2 = Number(rep.sowing[c2]?.during||0), cm2 = Math.round((l2+d2)*10)/10;
+    totNorm += n1 + n2; totLast += l1 + l2; totDur += d1 + d2; totCum += cm1 + cm2;
+
+    addRow([
+      { v: i + 1, t: "n", s: 5 }, { v: c1, t: "s", s: 4 }, { v: n1, t: "n", s: 6 },
+      { v: l1, t: "n", s: 6 }, { v: d1, t: "n", s: 6 }, { v: cm1, t: "n", s: 6 },
+      { v: i + 12, t: "n", s: 5 }, { v: c2, t: "s", s: 4 }, { v: n2, t: "n", s: 6 },
+      { v: l2, t: "n", s: 6 }, { v: d2, t: "n", s: 6 }, { v: cm2, t: "n", s: 6 }
+    ], 19);
+  }
+  addRow([
+    { v: "", t: "s", s: 8 }, { v: "", t: "s", s: 8 }, { v: "", t: "s", s: 8 },
+    { v: "", t: "s", s: 8 }, { v: "", t: "s", s: 8 }, { v: "", t: "s", s: 8 },
+    { v: "", t: "s", s: 8 }, { v: "TOTAL", t: "s", s: 8 }, { v: totNorm, t: "n", s: 7 },
+    { v: Math.round(totLast*10)/10, t: "n", s: 7 }, { v: Math.round(totDur*10)/10, t: "n", s: 7 }, { v: Math.round(totCum*10)/10, t: "n", s: 7 }
+  ], 21);
+
+  r = addRow([{ v: `c) CONDITION OF STANDING CROPS:   1. Satisfactory (${rep.cropCondition === "Satisfactory" ? "✓" : " "})   2. Affected (${rep.cropCondition === "Affected" ? "✓" : " "})`, t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  const dHdr = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 3 }));
+  dHdr[0].v = "S.No"; dHdr[1].v = "Crop"; dHdr[3].v = "Adverse Weather"; dHdr[5].v = "Heavy Rains";
+  dHdr[6].v = "Submergence"; dHdr[7].v = "Hail storm"; dHdr[8].v = "Pest"; dHdr[9].v = "Others (Sand Cast)"; dHdr[11].v = "Total (Hect.)";
+  r = addRow(dHdr, 26);
+  merges.push(`B${r}:C${r}`, `D${r}:E${r}`, `J${r}:K${r}`);
+
+  if (rep.cropCondition === "Affected" && rep.damages.length > 0) {
+    rep.damages.forEach((d, i) => {
+      const t = Number(d.adv||0)+Number(d.rain||0)+Number(d.sub||0)+Number(d.hail||0)+Number(d.pest||0)+Number(d.oth||0);
+      const dc = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 6 }));
+      dc[0] = { v: i + 1, t: "n", s: 5 };
+      dc[1] = { v: d.crop, t: "s", s: 4 };
+      dc[3] = { v: Number(d.adv||0), t: "n", s: 6 };
+      dc[5] = { v: Number(d.rain||0), t: "n", s: 6 };
+      dc[6] = { v: Number(d.sub||0), t: "n", s: 6 };
+      dc[7] = { v: Number(d.hail||0), t: "n", s: 6 };
+      dc[8] = { v: Number(d.pest||0), t: "n", s: 6 };
+      dc[9] = { v: Number(d.oth||0), t: "n", s: 6 };
+      dc[11] = { v: t, t: "n", s: 7 };
+      const idx = addRow(dc, 20);
+      merges.push(`B${idx}:C${idx}`, `D${idx}:E${idx}`, `J${idx}:K${idx}`);
+    });
+  } else {
+    const nilCells = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 8 }));
+    nilCells[0].v = "TOTAL: NIL";
+    r = addRow(nilCells, 20);
+    merges.push(`A${r}:L${r}`);
+  }
+
+  r = addRow([{ v: "d) STAGE OF HARVEST DURING THE PERIOD -- (Area in Acres)", t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+
+  const hHdr = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 3 }));
+  hHdr[0].v = "S.No"; hHdr[1].v = "Season"; hHdr[3].v = "Name of the Crop";
+  hHdr[5].v = "Cumulative area sown"; hHdr[7].v = "Extent Harvested so far";
+  hHdr[9].v = "% of Harvest"; hHdr[10].v = "Remarks";
+  r = addRow(hHdr, 26);
+  merges.push(`B${r}:C${r}`, `D${r}:E${r}`, `F${r}:G${r}`, `H${r}:I${r}`, `K${r}:L${r}`);
+
+  if (rep.harvest && rep.harvest.length > 0) {
+    rep.harvest.forEach((h, i) => {
+      const sown = Number(h.sown||0);
+      const soFar = Math.round((Number(h.upToLast||0) + Number(h.during||0)) * 10) / 10;
+      const pct = sown > 0 ? Math.round((soFar / sown) * 100) : 0;
+      const hc = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 4 }));
+      hc[0] = { v: i + 1, t: "n", s: 5 };
+      hc[1] = { v: h.season || season, t: "s", s: 5 };
+      hc[3] = { v: h.crop, t: "s", s: 4 };
+      hc[5] = { v: sown, t: "n", s: 6 };
+      hc[7] = { v: soFar, t: "n", s: 6 };
+      hc[9] = { v: pct, t: "n", s: 6 };
+      hc[10] = { v: h.remarks || "", t: "s", s: 4 };
+      const idx = addRow(hc, 20);
+      merges.push(`B${idx}:C${idx}`, `D${idx}:E${idx}`, `F${idx}:G${idx}`, `H${idx}:I${idx}`, `K${idx}:L${idx}`);
+    });
+  } else {
+    const hc = Array(12).fill(null).map(() => ({ v: "", t: "s", s: 5 }));
+    hc[0] = { v: 1, t: "n", s: 5 };
+    hc[1] = { v: "—", t: "s", s: 5 };
+    hc[3] = { v: "—", t: "s", s: 5 };
+    hc[5] = { v: 0, t: "n", s: 6 };
+    hc[7] = { v: 0, t: "n", s: 6 };
+    hc[9] = { v: 0, t: "n", s: 6 };
+    hc[10] = { v: "NIL", t: "s", s: 5 };
+    const idx = addRow(hc, 20);
+    merges.push(`B${idx}:C${idx}`, `D${idx}:E${idx}`, `F${idx}:G${idx}`, `H${idx}:I${idx}`, `K${idx}:L${idx}`);
+  }
+
+  r = addRow([{ v: "GENERAL REMARKS", t: "s", s: 2 }], 20);
+  merges.push(`A${r}:L${r}`);
+  rep.remarks.forEach(rem => {
+    r = addRow([{ v: rem, t: "s", s: 0 }], 18);
+    merges.push(`A${r}:L${r}`);
+  });
+
+  addRow([], 20);
+  addRow([], 16);
+  const signRow1 = Array(12).fill(null);
+  signRow1[8] = { v: "TAHSILDAR", t: "s", s: 9 };
+  r = addRow(signRow1, 20);
+  merges.push(`I${r}:L${r}`);
+
+  const signRow2 = Array(12).fill(null);
+  signRow2[8] = { v: mandal.toUpperCase(), t: "s", s: 9 };
+  r = addRow(signRow2, 20);
+  merges.push(`I${r}:L${r}`);
+
+  const xlsxBytes = buildStyledXlsx(rows, merges, `${mandal}_${p.periodId}`);
+  const blob = new Blob([xlsxBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${mandal}_${p.type}_${p.periodId}_SeasonCropReport.xlsx`;
+  a.click();
+}
+
+function buildStyledXlsx(rows, merges, sheetNameRaw) {
+  const sheetName = sheetNameRaw.replace(/[\\/?*\[\]:]/g, "_").slice(0, 31);
+  const colLetters = idx => {
+    let s = "";
+    let n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  };
+  const xmlEsc = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+  let sheetDataXml = "";
+  rows.forEach((rowObj, rIdx) => {
+    const rNum = rIdx + 1;
+    sheetDataXml += `<row r="${rNum}" ht="${rowObj.height || 20}" customHeight="1">`;
+    (rowObj.cells || []).forEach((cell, cIdx) => {
+      if (!cell) return;
+      const ref = `${colLetters(cIdx)}${rNum}`;
+      const styleAttr = cell.s ? ` s="${cell.s}"` : "";
+      if (cell.t === "n") {
+        sheetDataXml += `<c r="${ref}"${styleAttr}><v>${Number(cell.v || 0)}</v></c>`;
+      } else {
+        sheetDataXml += `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${xmlEsc(cell.v)}</t></is></c>`;
+      }
+    });
+    sheetDataXml += `</row>`;
+  });
+
+  const mergeXml = merges.length
+    ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>`
+    : "";
+
+  const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="20"/>
+  <cols>
+    <col min="1" max="1" width="6.5" customWidth="1"/>
+    <col min="2" max="2" width="16.5" customWidth="1"/>
+    <col min="3" max="3" width="12" customWidth="1"/>
+    <col min="4" max="4" width="12" customWidth="1"/>
+    <col min="5" max="5" width="12" customWidth="1"/>
+    <col min="6" max="6" width="13" customWidth="1"/>
+    <col min="7" max="7" width="6.5" customWidth="1"/>
+    <col min="8" max="8" width="17.5" customWidth="1"/>
+    <col min="9" max="9" width="12" customWidth="1"/>
+    <col min="10" max="10" width="12" customWidth="1"/>
+    <col min="11" max="11" width="12" customWidth="1"/>
+    <col min="12" max="12" width="13" customWidth="1"/>
+    <col min="13" max="18" width="7.5" customWidth="1"/>
+  </cols>
+  <sheetData>${sheetDataXml}</sheetData>
+  ${mergeXml}
+  <pageMargins left="0.2" right="0.2" top="0.25" bottom="0.25" header="0.1" footer="0.1"/>
+  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="10"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="11.5"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="9.5"/><name val="Times New Roman"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF3F4F6"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF000000"/></left>
+      <right style="thin"><color rgb="FF000000"/></right>
+      <top style="thin"><color rgb="FF000000"/></top>
+      <bottom style="thin"><color rgb="FF000000"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="10">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+  const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+  const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  return buildZip([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: relsXml },
+    { name: "xl/workbook.xml", data: workbookXml },
+    { name: "xl/_rels/workbook.xml.rels", data: workbookRelsXml },
+    { name: "xl/styles.xml", data: stylesXml },
+    { name: "xl/worksheets/sheet1.xml", data: worksheetXml }
+  ]);
+}
+
+function buildZip(files) {
+  const enc = new TextEncoder();
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[i] = c;
+  }
+  const crc32 = bytes => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+
+  const parts = [];
+  const centralDir = [];
+  let offset = 0;
+
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const dataBytes = enc.encode(f.data);
+    const crc = crc32(dataBytes);
+
+    const localHdr = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(localHdr.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    localHdr.set(nameBytes, 30);
+
+    parts.push(localHdr, dataBytes);
+
+    const cdHdr = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cdHdr.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cdHdr.set(nameBytes, 46);
+
+    centralDir.push(cdHdr);
+    offset += localHdr.length + dataBytes.length;
+  });
+
+  const cdSize = centralDir.reduce((s, b) => s + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const totalLen = offset + cdSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  parts.forEach(p => { out.set(p, pos); pos += p.length; });
+  centralDir.forEach(c => { out.set(c, pos); pos += c.length; });
+  out.set(eocd, pos);
+  return out;
+}
+
+// =========================================================================
+// 4. SETTINGS — FILE UPLOADS, MASTER EDITOR & HTML EXPORT
+// =========================================================================
+function matchActiveMandal(rawCell) {
+  const clean = String(rawCell || "").trim().toLowerCase()
+    .replace(/dastuarabad|dastoorabad|dasthurabad|dasturbad/g, "dasturabad")
+    .replace(/khanapoor/g, "khanapur");
+  for (const m of appState.mandals) {
+    if (clean.includes(m.toLowerCase())) return m;
+  }
+  return null;
+}
+
+function handleRainfallFileUpload(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById("rainUploadStatus");
+  statusEl.style.color = "#065f46";
+  statusEl.textContent = "⏳ Reading file: " + file.name + "...";
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    try {
+      const content = e.target.result;
+      const textStr = typeof content === "string"
+        ? content
+        : new TextDecoder("utf-8").decode(new Uint8Array(content));
+
+      let importedMandals = [];
+      if (textStr.includes("<table") || textStr.includes("<TR") || textStr.includes("<tr")) {
+        const doc = new DOMParser().parseFromString(textStr, "text/html");
+        const fullText = doc.body.textContent || "";
+        const ym = detectYearMonthFromText(fullText + " " + file.name);
+        if (!ym) throw new Error("Could not detect Month & Year from file heading.");
+
+        const rows = Array.from(doc.querySelectorAll("tr"));
+        rows.forEach(tr => {
+          const cells = Array.from(tr.querySelectorAll("td,th")).map(td => td.textContent.trim());
+          if (cells.length >= 30) {
+            const matched = matchActiveMandal(cells[1] || cells[0]);
+            if (matched) {
+              appState.rainNormals[matched][ym] = extractDailyNumbers(cells);
+              importedMandals.push(matched);
+            }
+          }
+        });
+        if (!importedMandals.length) throw new Error("No active Mandals matched in uploaded file.");
+        persistState();
+        document.getElementById("rainLogMonthInput").value = ym;
+        renderRainfallTab();
+        renderAll();
+        statusEl.textContent = `✓ Imported ${ym} Rainfall Normals for: ${[...new Set(importedMandals)].join(", ")}`;
+      } else if (window.XLSX) {
+        const wb = XLSX.read(content, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        const ym = detectYearMonthFromText(aoa.flat().join(" ") + " " + file.name);
+        if (!ym) throw new Error("Could not detect Month & Year from Excel file.");
+
+        aoa.forEach(row => {
+          const cells = row.map(c => String(c ?? "").trim());
+          const matched = matchActiveMandal(cells[1] || cells[0]);
+          if (matched) {
+            appState.rainNormals[matched][ym] = extractDailyNumbers(cells);
+            importedMandals.push(matched);
+          }
+        });
+        if (!importedMandals.length) throw new Error("No active Mandals matched in Excel sheet.");
+        persistState();
+        document.getElementById("rainLogMonthInput").value = ym;
+        renderRainfallTab();
+        renderAll();
+        statusEl.textContent = `✓ Imported ${ym} Rainfall Normals for: ${[...new Set(importedMandals)].join(", ")}`;
+      } else {
+        throw new Error("Please upload the Telangana portal .xls file or connect internet to parse .xlsx.");
+      }
+    } catch (err) {
+      statusEl.style.color = "#b91c1c";
+      statusEl.textContent = "Error: " + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  evt.target.value = "";
+}
+
+function detectYearMonthFromText(txt) {
+  const months = [
+    ["january","01"],["jan","01"],["february","02"],["feb","02"],["march","03"],["mar","03"],
+    ["april","04"],["apr","04"],["may","05"],["june","06"],["jun","06"],["july","07"],["jul","07"],
+    ["august","08"],["aug","08"],["september","09"],["sep","09"],["sept","09"],
+    ["october","10"],["oct","10"],["november","11"],["nov","11"],["december","12"],["dec","12"]
+  ];
+  const low = txt.toLowerCase();
+  const yrMatch = low.match(/20\d{2}/);
+  const year = yrMatch ? yrMatch[0] : String(new Date().getFullYear());
+  for (const [mName, mNum] of months) {
+    if (new RegExp(`\\b${mName}\\b`, "i").test(low)) return `${year}-${mNum}`;
+  }
+  return null;
+}
+
+function extractDailyNumbers(cells) {
+  const nums = cells.slice(2).map(v => parseFloat(v)).filter(n => !isNaN(n));
+  if (nums.length === 32 || nums.length === 31 || nums.length === 29) {
+    return nums.slice(0, nums.length - 1);
+  }
+  return nums;
+}
+
+function handleNormalAreaFileUpload(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const targetSeason = document.getElementById("uploadAreaSeasonSel").value;
+  const statusEl = document.getElementById("areaUploadStatus");
+  statusEl.style.color = "#92400e";
+  statusEl.textContent = "⏳ Reading file: " + file.name + "...";
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    try {
+      if (!window.XLSX) throw new Error("XLSX parser unavailable offline. Please check internet or edit values in the table below.");
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: 0 });
+
+      const colMap = {
+        "Paddy": ["10101   RICE", "RICE", "PADDY"],
+        "Wheat": ["10102   WHEAT", "WHEAT"],
+        "Jowar": ["10201   JOWAR", "JOWAR"],
+        "Bajra": ["10202   BAJRA", "BAJRA"],
+        "Maize": ["10203   MAIZE", "MAIZE"],
+        "Korra": ["KORRA", "10204   RAGI"],
+        "Horsegram": ["10501   HORSEGRAM", "HORSEGRAM"],
+        "Greengram": ["10502   GREENGRAM", "GREENGRAM"],
+        "Blackgram": ["10503   BLACKGRAM", "BLACKGRAM"],
+        "Redgram": ["10504   REDGRAM", "REDGRAM"],
+        "Cowgram": ["10506   COWGRAM", "COWGRAM"],
+        "Bengalgram": ["10505   BENGALGRAM", "BENGALGRAM"],
+        "Chillies": ["10702   CHILLIES", "CHILLIES"],
+        "Turmeric": ["10704   TURMERIC", "TURMERIC"],
+        "Sugarcane": ["10801   SUGARCANE PLANTED(SOWN)", "10800   TOTAL SUGARCANE", "SUGARCANE"],
+        "Onions": ["11209   ONIONS", "ONIONS"],
+        "Cotton": ["20100   TOTAL COTTON", "COTTON"],
+        "Groundnut": ["20301   GROUNDNUT", "GROUNDNUT"],
+        "Sesamum": ["20302   SEASMUM(GINGELLY)", "SESAMUM", "GINGELLY"],
+        "Sunflower": ["20304   SUNFLOWER", "SUNFLOWER"],
+        "Soyabean": ["20307   SOYABEEN", "SOYABEAN"],
+        "Other food crops": ["11499   OTHER MISCELLANEOUS FOOD CROPS", "OTHER FOOD CROPS"]
+      };
+
+      const updated = [];
+      rows.forEach(r => {
+        const mandalKey = matchActiveMandal(r["Mandal"] || r["MANDAL"] || "");
+        if (mandalKey) {
+          const parsed = {};
+          let mappedSum = 0;
+          CROPS_22.forEach(crop => {
+            let val = 0;
+            for (const candidate of (colMap[crop] || [])) {
+              const foundKey = Object.keys(r).find(k => k.trim().toUpperCase() === candidate.trim().toUpperCase());
+              if (foundKey !== undefined) {
+                val = Number(r[foundKey] || 0);
+                break;
+              }
+            }
+            parsed[crop] = val;
+            if (crop !== "Other food crops") mappedSum += val;
+          });
+          const grossKey = Object.keys(r).find(k => k.toUpperCase().includes("GROSS AREA SOWN"));
+          if (grossKey && Number(r[grossKey]) > mappedSum + parsed["Other food crops"]) {
+            parsed["Other food crops"] = Math.round((Number(r[grossKey]) - mappedSum) * 10) / 10;
+          }
+          appState.normalAreas[mandalKey][targetSeason] = parsed;
+          updated.push(mandalKey);
+        }
+      });
+
+      if (!updated.length) throw new Error("No active Mandals matched in uploaded file.");
+      persistState();
+      document.getElementById("masterSeasonSel").value = targetSeason;
+      renderMasterNormalArea();
+      renderAll();
+      statusEl.textContent = `✓ Updated ${targetSeason} Normal Areas for: ${[...new Set(updated)].join(", ")}`;
+    } catch (err) {
+      statusEl.style.color = "#b91c1c";
+      statusEl.textContent = "Error: " + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  evt.target.value = "";
+}
+
+function renderMasterNormalArea() {
+  const mandal = document.getElementById("masterMandalSel").value;
+  const season = document.getElementById("masterSeasonSel").value;
+  const normals = appState.normalAreas[mandal]?.[season] || createBlankCropMap();
+  let sum = 0;
+  let html = CROPS_22.map((crop, idx) => {
+    const v = Number(normals[crop] || 0);
+    sum += v;
+    return `
+      <tr>
+        <td class="center">${idx + 1}</td>
+        <td><strong>${crop}</strong></td>
+        <td><input type="number" step="0.1" class="mini-input" value="${v}" onchange="updateMasterNormal('${escapeHtml(mandal)}', '${season}', '${crop}', this.value)" /></td>
+      </tr>
+    `;
+  }).join("");
+  html += `<tr class="total-row"><td colspan="2" class="center">TOTAL</td><td class="num">${sum}</td></tr>`;
+  document.getElementById("masterNormalBody").innerHTML = html;
+}
+
+function updateMasterNormal(mandal, season, crop, val) {
+  appState.normalAreas[mandal][season][crop] = Number(val || 0);
+  persistState();
+  renderMasterNormalArea();
+  renderAll();
+}
+
+function downloadSelfHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  const emb = clone.querySelector("#embeddedStateScript");
+  if (emb) emb.textContent = JSON.stringify(appState);
+  const fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `SCR_Management_by_Sadashiv_${formatISO(new Date())}.html`;
+  a.click();
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `SCR_Management_Backup_${formatISO(new Date())}.json`;
+  a.click();
+}
+
+function restoreBackup(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      appState = JSON.parse(e.target.result);
+      persistState();
+      document.getElementById("appHeadingInput").value = appState.appHeading || "SCR Management";
+      document.getElementById("officerNameInput").value = appState.officerName || "DHAVANPELLY SADASHIV";
+      document.getElementById("officerDesigPrefixInput").value = appState.designationPrefix || "MPSO";
+      syncMandalSelectors();
+      renderRainfallTab();
+      renderAll();
+      renderMasterNormalArea();
+      alert("Backup restored successfully!");
+    } catch (err) {
+      alert("Invalid backup JSON file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (!confirm("Reset all entered reports and restore factory master data?")) return;
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem("scr_management_sadashiv_v6"); } catch (e) {}
+  try { indexedDB.deleteDatabase(IDB_NAME); } catch (e) {}
+  appState = loadState();
+  persistState();
+  document.getElementById("appHeadingInput").value = appState.appHeading || "SCR Management";
+  document.getElementById("officerNameInput").value = appState.officerName || "DHAVANPELLY SADASHIV";
+  document.getElementById("officerDesigPrefixInput").value = appState.designationPrefix || "MPSO";
+  syncMandalSelectors();
+  renderRainfallTab();
+  renderAll();
+  renderMasterNormalArea();
+}
+
+function switchTab(tabId, btn) {
+  ["rainfall", "entry", "preview", "masters"].forEach(t => {
+    document.getElementById("tab-" + t).classList.add("hidden");
+  });
+  document.getElementById("tab-" + tabId).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (tabId === "rainfall") renderRainfallTab();
+  if (tabId === "entry") renderAll();
+  if (tabId === "preview") renderOfficialPreview();
+  if (tabId === "masters") renderMasterNormalArea();
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Initialize on startup
+(function init() {
+  try {
+  const now = new Date();
+  const initialWed = snapToWednesday(now);
+  document.getElementById("appHeadingInput").value = appState.appHeading || "SCR Management";
+  document.getElementById("officerNameInput").value = appState.officerName || "DHAVANPELLY SADASHIV";
+  document.getElementById("officerDesigPrefixInput").value = appState.designationPrefix || "MPSO";
+  syncMandalSelectors();
+  populateWednesdayDropdown(initialWed);
+  const ymNow = formatISO(now).slice(0, 7);
+  document.getElementById("monthInput").value = ymNow;
+  document.getElementById("previewMonthInput").value = ymNow;
+  document.getElementById("rainLogMonthInput").value = ymNow;
+  applyAutoSeasonFromPeriod();
+  updateSaveBadge();
+  renderRainfallTab();
+  renderAll();
+  renderMasterNormalArea();
+  checkStorageEnvironment();
+  // Hydrate from IndexedDB if it has newer saved data than localStorage/embedded
+  loadFromIdb().then(idbState => {
+    if (idbState && Number(idbState.lastSavedMs || 0) > Number(appState.lastSavedMs || 0)) {
+      appState = normalizeState(idbState);
+      document.getElementById("appHeadingInput").value = appState.appHeading || "SCR Management";
+      document.getElementById("officerNameInput").value = appState.officerName || "DHAVANPELLY SADASHIV";
+      document.getElementById("officerDesigPrefixInput").value = appState.designationPrefix || "MPSO";
+      syncMandalSelectors();
+      updateSaveBadge();
+      renderRainfallTab();
+      renderAll();
+      renderMasterNormalArea();
+    }
+  }).catch(() => {});
+  } catch (err) {
+    console.error("Init error:", err);
+    alert("Startup error recovered: " + err.message);
+  }
+})();
+</script>
+</body></html>
